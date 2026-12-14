@@ -10,8 +10,11 @@ Notable changes to DayCue are recorded here. The format follows Keep a Changelog
 - Universal (`arm64` + `x86_64`) `DayCue.app` and drag-to-install `DayCue-v0.1.0-macOS-universal.dmg` with the design-aligned app icon and installer background.
 - Responsive fullscreen reminder layout that adapts to screen size and orientation (portrait, landscape, square, ultrawide) and to Reduce Motion, covered by `DayCuePresentationTests`.
 - Demo video under `docs/demo/` and preview screenshots under `docs/assets/`.
+
 ### Changed
 
+- README rewritten as a minimal centered layout: app icon, title, Simple Icons badges (repo-check, Swift 6, macOS 14+, Release v0.1.0, MIT) and an inline playable demo video embedded through GitHub user-attachments; removed the version/install blockquote, project intro, naming note, preview galleries and poster cover.
+- Demo video rebuilt as a 41-second flow from the empty Today page through adding tasks, validation, saving, fullscreen reminder, adaptive layouts, status confirmation, history, settings and installer; screenshots of the empty, add-task and validation states were captured from the installed `v0.1.0` with isolated data, and the release asset was updated to the same file.
 - App icon, character artwork and installer background now follow the design drafts: character images are bundled in the app, the icon is generated from `design/06-app-icon.png`, and the installer background is generated from `design/05-installer-dmg.png` without a version chip.
 - README, NOTICE, AGENTS and planning documents updated for the released state; design asset provenance is recorded in [NOTICE.md](NOTICE.md).
 

@@ -54,7 +54,7 @@ V0.1 只做 PRD 的 F01 至 F08：每日规划、后台调度、开始提醒、�
 - 验证矩阵：45 个用例，分为数据、业务、权限、集成、操作、异常、回归七层；每个用例标注首次阶段与录屏要求。
 - 打包：本机只有 Command Line Tools；实际交付走 `swift build` 加 `scripts/build-app.sh` 组装 `.app`（arm64 + x86_64）和 ad-hoc 签名，`scripts/build-dmg.sh` 生成 DMG。公开分发所需的 Apple Developer Program、Developer ID 签名、公证与装订未执行。
 - 发布：`v0.1.0` 于 2026-12-14 发布，附件包含 universal DMG、SHA-256 与演示视频。该构建为 ad-hoc 签名，未公证；`v0.1.0-init` 未单独发布。
-- 演示视频：[daycue-v0.1.0-demo.mp4](../demo/daycue-v0.1.0-demo.mp4) 由安装后的 `v0.1.0` 在隔离数据下通过电脑操控录制，说明见 [docs/demo/README.md](../demo/README.md)。
+- 演示视频：[daycue-v0.1.0-demo.mp4](../demo/daycue-v0.1.0-demo.mp4)（41.0 秒）由安装后的 `v0.1.0` 在隔离数据下的实机窗口截图、同一构建的全屏提醒离屏渲染与字幕合成（非连续屏幕录制），从空状态界面开始呈现完整操作流程；README 内嵌可直接播放，说明见 [docs/demo/README.md](../demo/README.md)。
 
 ## 阶段路线与交付
 
