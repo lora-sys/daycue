@@ -14,7 +14,8 @@ Notable changes to DayCue are recorded here. The format follows Keep a Changelog
 ### Changed
 
 - README rewritten as a minimal centered layout: app icon, title, Simple Icons badges (repo-check, Swift 6, macOS 14+, Release v0.1.0, MIT) and an inline playable demo video embedded through GitHub user-attachments; removed the version/install blockquote, project intro, naming note, preview galleries and poster cover.
-- Demo video rebuilt as a 41-second flow from the empty Today page through adding tasks, validation, saving, fullscreen reminder, adaptive layouts, status confirmation, history, settings and installer; screenshots of the empty, add-task and validation states were captured from the installed `v0.1.0` with isolated data, and the release asset was updated to the same file.
+- Demo video shortened to a 10-second core flow (今日计划 → 添加任务 → 保存并调度 → 全屏开始提醒 → 状态与历史) from real installed-app window captures, the offscreen fullscreen-reminder render and captions, with no verification or debug text on screen; the empty and add-task states were captured from the installed `v0.1.0` with isolated data, and the release asset, README inline video and Release notes were updated to the same file.
+- Removed unused preview and verification screenshots from `docs/assets/`; only images used by the current demo remain.
 - App icon, character artwork and installer background now follow the design drafts: character images are bundled in the app, the icon is generated from `design/06-app-icon.png`, and the installer background is generated from `design/05-installer-dmg.png` without a version chip.
 - README, NOTICE, AGENTS and planning documents updated for the released state; design asset provenance is recorded in [NOTICE.md](NOTICE.md).
 

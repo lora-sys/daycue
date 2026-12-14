@@ -19,8 +19,8 @@ status: active
 - `hdiutil`、`iconutil`、`codesign`、`spctl`、`osascript`、`sips`、`python3`、Node.js 可用。`notarytool` 与 `stapler` 从未执行过提交或装订。
 - `security find-identity -v -p codesigning` 返回 0 个有效签名身份；`gh auth status` 已登录 github.com 账号 `lora-sys`。
 - 构建结果：`swift test` 通过（Domain 11、Store 23、Scheduler 21、Presentation 7 个用例）；`scripts/build-app.sh 0.1.0` 产出 universal `dist/DayCue.app`（x86_64 + arm64，ad-hoc 签名，`codesign --verify --deep --strict` 通过）；`scripts/build-dmg.sh 0.1.0` 产出 `dist/DayCue-v0.1.0-macOS-universal.dmg`（SHA-256 `21dd05249cfa8b5bae8ed016da7a0334a066d9cb95a979efa209bf34e4790680`，安装背景为「每日计划」「按时提醒」「状态记录」三条卖点，无版本号角标）。
-- 实机验证（隔离数据，`DAYCUE_DATA_DIR` 指向临时目录）：从 DMG 挂载、拖拽安装到 `/Applications/DayCue.app`、首次启动、今日计划保存、校验错误、全屏开始提醒（竖屏 800×1280 与横屏 2560×1440，自动约 3 秒退场）、收尾提示、状态确认、历史修正、设置、暂停、退出警告与菜单栏均通过 computer-use 工具或窗口时间线验证。全屏提醒面板位于 layer 999 且不激活，普通截屏与 AX 工具不可见，证据为 `CGWindowList` 窗口几何/透明度时间线、离屏渲染预览与单元测试。2026-12-14 晚些时候又以空数据目录 `/tmp/daycue-demo-flow` 启动安装版，实机截取空状态、添加任务未保存状态与重叠校验报错画面，用于 41 秒流程演示视频。
-- 演示视频见 [docs/demo/README.md](../../docs/demo/README.md)：`daycue-v0.1.0-demo.mp4`（41.0 秒，1280×800）从空状态真实界面开始，按今日计划 → 添加任务 → 保存前校验 → 保存并调度 → 全屏开始提醒 → 自适应布局 → 收尾提醒与状态确认 → 历史记录 → 设置 → 安装的顺序呈现，由安装后的 `v0.1.0` 在隔离数据下的实机窗口截图、同一构建的离屏渲染预览与字幕合成，不是连续屏幕录制（当前环境未向终端授予屏幕录制权限）；README 通过 GitHub user-attachments 链接直接内嵌播放，无封面图。
+- 实机验证（隔离数据，`DAYCUE_DATA_DIR` 指向临时目录）：从 DMG 挂载、拖拽安装到 `/Applications/DayCue.app`、首次启动、今日计划保存、校验错误、全屏开始提醒（竖屏 800×1280 与横屏 2560×1440，自动约 3 秒退场）、收尾提示、状态确认、历史修正、设置、暂停、退出警告与菜单栏均通过 computer-use 工具或窗口时间线验证。全屏提醒面板位于 layer 999 且不激活，普通截屏与 AX 工具不可见，证据为 `CGWindowList` 窗口几何/透明度时间线、离屏渲染预览与单元测试。2026-12-14 晚些时候又以空数据目录 `/tmp/daycue-demo-flow` 启动安装版，实机截取空状态、添加任务未保存状态画面，用于 10 秒流程演示视频。
+- 演示视频见 [docs/demo/README.md](../../docs/demo/README.md)：`daycue-v0.1.0-demo.mp4`（10.0 秒，1280×800）从空状态真实界面开始，按今日计划 → 添加任务 → 保存并调度 → 全屏开始提醒 → 状态与历史的顺序呈现，由安装后的 `v0.1.0` 在隔离数据下的实机窗口截图、同一构建的离屏渲染预览与字幕合成，不是连续屏幕录制（当前环境未向终端授予屏幕录制权限）；README 通过 GitHub user-attachments 链接直接内嵌播放，无封面图。
 
 ### 未验证与已知限制
 
@@ -203,7 +203,7 @@ status: active
 
 ## 6. Demo 视频方案
 
-- 当前版本：`docs/demo/daycue-v0.1.0-demo.mp4`（41.0 秒，1280×800，30fps，2,082,454 字节，SHA-256 `d9560072582f02d2d6e1f4fd22dfeef0f76f61cba424b297c8cbc9526afecfcd`），详见 [docs/demo/README.md](../demo/README.md)。11 张画面卡片从空状态真实界面直接开始、不设标题封面，依次覆盖今日计划空状态、添加任务、保存前校验、保存并调度、全屏开始提醒、自适应布局、收尾提醒与状态确认、历史记录、设置与 DMG 安装；视频由安装后的 `v0.1.0` 在隔离数据下通过 computer-use 截图（真实主窗口，含 `flow-empty.png`、`flow-add.png`、`flow-validation.png` 等）、同一构建的离屏渲染预览（全屏提醒面板位于 layer 999 且当前环境未向终端授予屏幕录制权限，无法连续捕获像素）与字幕合成，不是连续屏幕录制；README、docs/demo/README.md 与 Release Notes 均如实标注。
+- 当前版本：`docs/demo/daycue-v0.1.0-demo.mp4`（10.0 秒，1280×800，30fps，486,830 字节，SHA-256 `1522541aac2ccbaf066cf8b97298fbbc6816a7aaa6e4c1b3897611cd043bb909`），详见 [docs/demo/README.md](../demo/README.md)。5 张画面卡片从空状态真实界面直接开始、不设标题封面与结尾卡，依次覆盖今日计划空状态、添加任务、保存并调度、全屏开始提醒、状态与历史；视频由安装后的 `v0.1.0` 在隔离数据下通过 computer-use 截图（真实主窗口，含 `flow-empty.png`、`flow-add.png`、`today.png`、`history.png`）、同一构建的离屏渲染预览（`reminder-landscape.png`；全屏提醒面板位于 layer 999 且当前环境未向终端授予屏幕录制权限，无法连续捕获像素）与字幕合成，不是连续屏幕录制；视频不含验证或调试文字，提醒画面底部标注离屏渲染预览，README、docs/demo/README.md 与 Release Notes 均如实标注。
 - 早期规划中基于设计稿生成的概念视频 `daycue-concept-demo.mp4` 未包含在仓库与 Release 中，相关引用已移除。
 - 重录规则（保留）：对象必须是从 DMG 安装的发布构建，画面显示真实菜单栏与系统时间；用真实时间跑短间隔任务；若调整系统时钟或使用测试时钟加速，画面或字幕必须标注；等待段可标注倍速，其余不做后期拼接替换界面，不遮挡失败；录制前清空测试数据、断网、隐藏个人信息。
 - 存放与引用：存 `docs/demo/`，README 以 GitHub user-attachments 链接内嵌播放（无封面图，不使用会被 GitHub 剥离的 `<video>` 标签），并链接 [docs/demo/README.md](../demo/README.md) 标注版本号、录制日期与合成方式；同名文件作为 `v0.1.0` Release 附件上传。若文件过大或受分发限制，仓库只保留脚本与 Release 链接。
@@ -222,7 +222,7 @@ status: active
 ### 推送后
 
 - [x] `https://github.com/lora-sys/daycue` 可访问，默认分支 `main`，可见性为公开（`gh api repos/lora-sys/daycue` 确认 `private: false`）。
-- [x] tag `v0.1.0` 存在且指向预期提交；Release `v0.1.0` 附件为源码归档、`DayCue-v0.1.0-macOS-universal.dmg`（5,273,338 字节）、对应 `.sha256` 与 `daycue-v0.1.0-demo.mp4`（2026-12-14 更新为 41.0 秒流程版，2,082,454 字节，SHA-256 `d9560072582f02d2d6e1f4fd22dfeef0f76f61cba424b297c8cbc9526afecfcd`）；`gh release view` 记录的 DMG 摘要与本地 SHA-256 一致。
+- [x] tag `v0.1.0` 存在且指向预期提交；Release `v0.1.0` 附件为源码归档、`DayCue-v0.1.0-macOS-universal.dmg`（5,273,338 字节）、对应 `.sha256` 与 `daycue-v0.1.0-demo.mp4`（2026-12-14 更新为 10.0 秒流程版，486,830 字节，SHA-256 `1522541aac2ccbaf066cf8b97298fbbc6816a7aaa6e4c1b3897611cd043bb909`）；`gh release view` 记录的 DMG 摘要与本地 SHA-256 一致。
 - [x] README 在 GitHub 页面渲染后目视复核通过（2026-12-14，提交 `599c25f`）：图标、标题与 5 个 Simple Icons 徽标（repo-check、Swift 6、macOS 14+、v0.1.0、License MIT）单行居中，GitHub user-attachments 视频以展开的 `<details open>` 与 `<video controls>` 内嵌，浏览器实测可直接播放（41 秒，1280×800）；页面不含版本与安装提示块、项目介绍、封面图与预览图集。早期 curl/WebFetch 超时限制已由浏览器与 `gh api /markdown` 复核补齐。
 - [x] 全新目录 `git clone https://github.com/lora-sys/daycue.git /tmp/daycue-check-final && bash verify/check-repo.sh` 通过（提交 `599c25f`，20 个必需文件、110 个本地链接目标；克隆内演示视频 SHA-256 与仓库一致）；断开网络后重跑未单独验证（脚本只使用 bash 与 python3 标准库，无网络调用）。
 - [x] Actions 的 repo-check 运行成功：`main` push run 49311580588、`v0.1.0` tag push run 49311660400；README 重写推送 run 49315913019（`3ab1b00`）与 run 49316080552（`599c25f`）成功，后续文档提交由同一工作流检查；tag SHA、Release URL 与未验证项已写入交接记录，不提交进仓库。

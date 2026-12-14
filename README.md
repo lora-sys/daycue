@@ -12,9 +12,9 @@
 
 ## Demo
 
-https://github.com/user-attachments/assets/fbbdd76f-5219-482e-b938-f8c51a0c49c8
+https://github.com/user-attachments/assets/a3f14fb4-d9bc-4f58-99e3-6e0c92428acc
 
-41 秒完整流程：今日计划 → 添加任务 → 保存前校验 → 保存并调度 → 全屏开始提醒 → 自适应布局 → 收尾提醒与状态确认 → 历史记录 → 设置 → 安装。由安装后的 `v0.1.0` 实机窗口截图、同一构建的全屏提醒离屏渲染与字幕合成，非连续屏幕录制；分镜与重录规则见 [docs/demo/README.md](docs/demo/README.md)。
+10 秒流程演示：今日计划 → 添加任务 → 保存并调度 → 全屏开始提醒 → 状态记录与历史。由安装后的 `v0.1.0` 实机窗口截图、同一构建的全屏提醒离屏渲染与字幕合成，非连续屏幕录制；分镜与重录规则见 [docs/demo/README.md](docs/demo/README.md)。
 
 ## 功能点（V0.1）
 
