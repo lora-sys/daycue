@@ -2,14 +2,14 @@
 
 ## 当前视频（v0.1.0）
 
-- 文件：[daycue-v0.1.0-demo.mp4](daycue-v0.1.0-demo.mp4)，10.0 秒，1280×800，30fps，H.264，486,830 字节（约 0.46 MB），SHA-256 `1522541aac2ccbaf066cf8b97298fbbc6816a7aaa6e4c1b3897611cd043bb909`。
-- README 内嵌：`https://github.com/user-attachments/assets/a3f14fb4-d9bc-4f58-99e3-6e0c92428acc`。GitHub 将其渲染为展开的内嵌 `<video>` 播放器（摘要显示文件名），README 不设封面图；仓库内同名文件与 Release 附件保持同一内容。
+- 文件：[daycue-v0.1.0-demo.mp4](daycue-v0.1.0-demo.mp4)，10.0 秒，1280×800，30fps，H.264，480,221 字节（约 0.46 MB），SHA-256 `b6ef1d8e1303f8d174eebbd171aacbaca2d938a89f39db985b29b2f108f3c027`。
+- README 内嵌：`https://github.com/user-attachments/assets/6c1de0f8-6fac-45f0-a44c-48f1c5c56081`。GitHub 将其渲染为展开的内嵌 `<video>` 播放器（摘要显示文件名），README 不设封面图；仓库内同名文件与 Release 附件保持同一内容。
 - 日期与版本：2026-12-14，DayCue `v0.1.0`（Release 附件同名文件已同步为当前 10 秒版本）。
 - 素材来源：
   - 安装后的 `v0.1.0` 在隔离数据（`DAYCUE_DATA_DIR=/tmp/daycue-demo` 与 `/tmp/daycue-demo-flow`）下通过 computer-use 工具截取的真实主窗口：空状态（`docs/assets/flow-empty.png`）、添加任务未保存状态（`flow-add.png`）、今日计划（`today.png`）、历史记录（`history.png`）。
   - 同一构建的离屏渲染预览：全屏开始提醒横屏布局（`docs/assets/reminder-landscape.png`，1600×900）。
   - 5 张画面卡片（实机截图、离屏预览与字幕卡）由本地 AppKit 脚本渲染后以 0.4 秒交叉淡入合成；未使用设计稿充当实机画面。
-- 性质：**合成演示，不是连续屏幕录制**。全屏提醒面板位于 layer 999 且不激活，普通截屏与 AX 工具不可见；当前环境未向终端授予屏幕录制权限（`screencapture` 不可用），因此提醒画面使用同一构建、同一数据下的离屏渲染，并在该画面底部标注「全屏提醒为同一构建的离屏渲染预览」；运行行为另由 `CGWindowList` 窗口时间线验证。
+- 性质：**合成演示，不是连续屏幕录制**。全屏提醒面板位于 layer 999 且不激活，普通截屏与 AX 工具不可见；当前环境未向终端授予屏幕录制权限（`screencapture` 不可用），因此提醒画面使用同一构建、同一数据下的离屏渲染；运行行为另由 `CGWindowList` 窗口时间线验证。画面内不叠加验证、调试或合成说明文字，合成方式在 README、Release Notes 与本页标注。
 - 画面均为隔离测试数据，不含真实计划或个人信息。
 
 ### 分镜

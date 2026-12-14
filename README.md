@@ -12,7 +12,7 @@
 
 ## Demo
 
-https://github.com/user-attachments/assets/a3f14fb4-d9bc-4f58-99e3-6e0c92428acc
+https://github.com/user-attachments/assets/6c1de0f8-6fac-45f0-a44c-48f1c5c56081
 
 10 秒流程演示：今日计划 → 添加任务 → 保存并调度 → 全屏开始提醒 → 状态记录与历史。由安装后的 `v0.1.0` 实机窗口截图、同一构建的全屏提醒离屏渲染与字幕合成，非连续屏幕录制；分镜与重录规则见 [docs/demo/README.md](docs/demo/README.md)。
 
