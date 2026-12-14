@@ -14,7 +14,7 @@ status: active
 ### 已验证事实（2026-12-14 本机检查）
 
 - 工作区 `/Users/lora/repos/daycue` 包含 [DayCue_PRD.md](../../DayCue_PRD.md)、[design/](../../design/README.md) 下 6 张设计稿与索引、[README.md](../../README.md)、[AGENTS.md](../../AGENTS.md)、[LICENSE](../../LICENSE)、[NOTICE.md](../../NOTICE.md)、[CONTRIBUTING.md](../../CONTRIBUTING.md)、[CHANGELOG.md](../../CHANGELOG.md)、[docs/planning/](00-master-plan.md)、[docs/demo/README.md](../../docs/demo/README.md)、[verify/check-repo.sh](../../verify/check-repo.sh)、[verify/check-links.py](../../verify/check-links.py) 与 [.github/workflows/repo-check.yml](../../.github/workflows/repo-check.yml)，以及应用源码 `Package.swift`、`Sources/`、`Tests/`、`Resources/`、`scripts/`。
-- Git 仓库位于 `main` 分支。公开仓库 `lora-sys/daycue`、tag `v0.1.0` 与 Release `v0.1.0` 按所有者 2026-12-14 的指令随本次交付首次推送发布；`v0.1.0-init` 未单独发布，初始化基线包含在 `v0.1.0` 的首次提交中，实际以 GitHub 为准。
+- Git 仓库位于 `main` 分支。公开仓库 `lora-sys/daycue`、tag `v0.1.0` 与 Release `v0.1.0` 于 2026-12-14 首次推送并发布（提交 `a4ab4b3`，Release：`https://github.com/lora-sys/daycue/releases/tag/v0.1.0`）；`v0.1.0-init` 未单独发布，初始化基线包含在 `v0.1.0` 的首次提交中。
 - 系统为 macOS 27.0.1（Build 26A434），arm64。Swift 6.4.2 Command Line Tools 可用，活动开发者目录为 `/Library/Developer/CommandLineTools`；`xcodebuild` 不可用，`/Applications` 下没有 Xcode。
 - `hdiutil`、`iconutil`、`codesign`、`spctl`、`osascript`、`sips`、`python3`、Node.js 可用。`notarytool` 与 `stapler` 从未执行过提交或装订。
 - `security find-identity -v -p codesigning` 返回 0 个有效签名身份；`gh auth status` 已登录 github.com 账号 `lora-sys`。
@@ -198,7 +198,7 @@ status: active
 - 公开前门禁记录：所有者 2026-12-14 明确指示将 `design/` 素材做到应用里并随 `v0.1.0` 分发；README、NOTICE、design/README 与 Release Notes 均如实标注。不得再引入其他未获授权的第三方素材。
 - README 保持六项最小结构：[README.md](../../README.md) 含真实应用截图与提醒布局离屏预览、命名说明、演示视频、功能点（F01 至 F08 摘要与不做范围）、开源许可证（MIT 与 NOTICE）、如何贡献（PRD、AGENTS、Issue、检查脚本）。
 - 贡献与流程：沿用 [CONTRIBUTING.md](../../CONTRIBUTING.md)、[AGENTS.md](../../AGENTS.md) 与 [DayCue_PRD.md](../../DayCue_PRD.md)。构建与测试命令为 `swift build`、`swift test`、`bash verify/check-repo.sh`；行为变更须附测试或实机证据；不改变 PRD 范围（超出 F01 至 F08 先开 Issue）；小步提交；不提交密钥、本地数据、`.audit/`、构建产物、`.dmg` 与未授权素材。PR 描述写清改了什么、如何验证、哪些未验证。
-- CI：[.github/workflows/repo-check.yml](../../.github/workflows/repo-check.yml) 在 ubuntu-latest 运行 `bash verify/check-repo.sh`，检查必需文件与本地 Markdown 链接；尚未在 GitHub Actions 实际运行。未添加 macOS runner（公开仓库标准 runner 的免费政策以 GitHub 当前条款为准，未核实）；`main` 分支保护未开启。
+- CI：[.github/workflows/repo-check.yml](../../.github/workflows/repo-check.yml) 在 ubuntu-latest 运行 `bash verify/check-repo.sh`，检查必需文件与本地 Markdown 链接；2026-12-14 随首次推送实际运行两次并成功（`main` push 与 `v0.1.0` tag push）。未添加 macOS runner（公开仓库标准 runner 的免费政策以 GitHub 当前条款为准，未核实）；`main` 分支保护未开启。
 - `v0.1.0` 发布附件：GitHub 自动源码归档（tar.gz 与 zip）、`DayCue-v0.1.0-macOS-universal.dmg`、`DayCue-v0.1.0-macOS-universal.dmg.sha256` 与 `daycue-v0.1.0-demo.mp4`。
 
 ## 6. Demo 视频方案
@@ -212,20 +212,20 @@ status: active
 
 ### 推送前
 
-- [ ] `bash verify/check-repo.sh` 通过，必需文件齐全，本地链接与图片均可解析（含 README 指向的演示视频）。
-- [ ] [LICENSE](../../LICENSE)、[NOTICE.md](../../NOTICE.md)、[CONTRIBUTING.md](../../CONTRIBUTING.md)、[CHANGELOG.md](../../CHANGELOG.md)、[README.md](../../README.md) 的版本号、日期、范围与未包含项一致。
-- [ ] 公开前门禁已由项目所有者确认并留痕：仓库公开；`design/` 素材按所有者 2026-12-14 决定随仓库与 `v0.1.0` 分发，记录于 NOTICE.md。
-- [ ] 无密钥与本地数据：`git status` 不含 `.audit/`、`.build/`、`build/`、`dist/`、`.dmg`、个人计划数据、录屏草稿、凭据；提交前搜索 token、password、secret、api key 等关键词。
-- [ ] 只按显式路径暂存预期文件，不用 `git add -A`；每个提交只做一件事。
-- [ ] tag 名与 CHANGELOG 一致，`v0.1.0` 指向发布提交，分支为 `main`。
+- [x] `bash verify/check-repo.sh` 通过，必需文件齐全，本地链接与图片均可解析（含 README 指向的演示视频）。
+- [x] [LICENSE](../../LICENSE)、[NOTICE.md](../../NOTICE.md)、[CONTRIBUTING.md](../../CONTRIBUTING.md)、[CHANGELOG.md](../../CHANGELOG.md)、[README.md](../../README.md) 的版本号、日期、范围与未包含项一致。
+- [x] 公开前门禁已由项目所有者确认并留痕：仓库公开；`design/` 素材按所有者 2026-12-14 决定随仓库与 `v0.1.0` 分发，记录于 NOTICE.md。
+- [x] 无密钥与本地数据：`git status` 不含 `.audit/`、`.build/`、`build/`、`dist/`、`.dmg`、个人计划数据、录屏草稿、凭据；提交前搜索 token、password、secret、api key 等关键词无命中。
+- [x] 只按显式路径暂存预期文件，不用 `git add -A`；每个提交只做一件事。
+- [x] tag 名与 CHANGELOG 一致，`v0.1.0` 指向发布提交（`a4ab4b3`），分支为 `main`。
 
 ### 推送后
 
-- [ ] `https://github.com/lora-sys/daycue` 可访问，默认分支 `main`，可见性为公开。
-- [ ] tag `v0.1.0` 存在且指向预期提交；Release `v0.1.0` 附件为源码归档、`DayCue-v0.1.0-macOS-universal.dmg`、对应 `.sha256` 与 `daycue-v0.1.0-demo.mp4`。
-- [ ] README 在 GitHub 渲染后徽章、图片、视频与规划文档链接正常，相对路径大小写正确。
-- [ ] 全新目录执行 `git clone https://github.com/lora-sys/daycue.git /tmp/daycue-check && cd /tmp/daycue-check && bash verify/check-repo.sh`；断开网络后重跑仍通过（脚本只用 bash 与 python3 标准库）。
-- [ ] Actions 的 repo-check 运行成功，记录 run 链接；把 tag SHA、Release URL、run 链接与未验证项写入交接记录，不提交进仓库。
+- [x] `https://github.com/lora-sys/daycue` 可访问，默认分支 `main`，可见性为公开（`gh api repos/lora-sys/daycue` 确认 `private: false`）。
+- [x] tag `v0.1.0` 存在且指向预期提交；Release `v0.1.0` 附件为源码归档、`DayCue-v0.1.0-macOS-universal.dmg`（5,273,338 字节）、对应 `.sha256` 与 `daycue-v0.1.0-demo.mp4`（1,935,157 字节）；`gh release view` 记录的 DMG 摘要与本地 SHA-256 一致。
+- [ ] README 在 GitHub 页面渲染后目视复核未完成：本机到 github.com 网页与 raw 的 curl/WebFetch 超时，仅通过 `gh api` 确认仓库公开与 README 存在；全新 clone 通过 `bash verify/check-repo.sh`（123 个本地链接目标），图片与视频均为仓库内真实文件。
+- [ ] 全新目录 `git clone https://github.com/lora-sys/daycue.git /tmp/daycue-check && bash verify/check-repo.sh` 已通过；断开网络后重跑未单独验证（脚本只使用 bash 与 python3 标准库，无网络调用）。
+- [x] Actions 的 repo-check 运行成功：`main` push run 49311580588、`v0.1.0` tag push run 49311660400；tag SHA、Release URL 与未验证项已写入交接记录，不提交进仓库。
 
 ### 回滚
 
