@@ -1,0 +1,34 @@
+# Changelog
+
+Notable changes to DayCue are recorded here. The format follows Keep a Changelog and versions follow Semantic Versioning.
+
+## [v0.1.0] - 2026-12-14
+
+### Added
+
+- Native macOS app (SwiftUI + AppKit, SwiftPM) implementing PRD F01–F08: daily planning with validation and atomic save, background scheduling with persisted event dedupe, 3-second fullscreen start reminder, 5-minute prewrap reminder, one-click status confirmation, history with manual correction, restart and sleep recovery, menu bar controls, pause/resume and login item.
+- Universal (`arm64` + `x86_64`) `DayCue.app` and drag-to-install `DayCue-v0.1.0-macOS-universal.dmg` with the design-aligned app icon and installer background.
+- Responsive fullscreen reminder layout that adapts to screen size and orientation (portrait, landscape, square, ultrawide) and to Reduce Motion, covered by `DayCuePresentationTests`.
+- Demo video under `docs/demo/` and preview screenshots under `docs/assets/`.
+### Changed
+
+- App icon, character artwork and installer background now follow the design drafts: character images are bundled in the app, the icon is generated from `design/06-app-icon.png`, and the installer background is generated from `design/05-installer-dmg.png` without a version chip.
+- README, NOTICE, AGENTS and planning documents updated for the released state; design asset provenance is recorded in [NOTICE.md](NOTICE.md).
+
+### Known limitations
+
+- The build is ad-hoc signed and not notarized (no Apple Developer account). On another Mac, Gatekeeper requires right-click Open or removing the quarantine attribute.
+- Character artwork rights remain with their holders; it ships by the repository owner's explicit decision, see [NOTICE.md](NOTICE.md).
+- The demo video combines computer-use screenshots of the installed app, offscreen renders of the fullscreen reminder and captions; it is not a continuous screen recording because the fullscreen panel sits at layer 999 and screen recording permission is not available in this environment.
+- Real-workday verification was not performed. Sleep/wake, lock-screen fallback, login item and clock-change behavior are covered by unit tests, not full on-device automation.
+- AI chat, accounts, cloud sync, project management, pomodoro, check-in, statistics and activity monitoring are out of scope.
+
+## Initialization baseline (v0.1.0-init) - 2026-12-14
+
+Included in the first `v0.1.0` commit; no separate tag or release was published.
+
+### Added
+
+- Repository initialized with the product PRD (`DayCue_PRD.md`) and six design drafts in `design/`.
+- Planning documents cover architecture and data, interface and fullscreen motion, and QA and release.
+- Agent entry points and project files include `AGENTS.md`, `CLAUDE.md`, `README.md`, `CONTRIBUTING.md`, MIT `LICENSE`, `NOTICE.md` and `verify/check-repo.sh`.
