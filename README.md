@@ -5,7 +5,7 @@
     <a href="https://github.com/lora-sys/daycue/actions/workflows/repo-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/lora-sys/daycue/repo-check.yml?style=flat-square&logo=githubactions&logoColor=white&label=repo-check" alt="repo-check"></a>
     <a href="Package.swift"><img src="https://img.shields.io/badge/Swift-6-F05138?style=flat-square&logo=swift&logoColor=white" alt="Swift 6"></a>
     <img src="https://img.shields.io/badge/macOS-14%2B-000000?style=flat-square&logo=apple&logoColor=white" alt="macOS 14+">
-    <a href="https://github.com/lora-sys/daycue/releases/tag/v0.1.0"><img src="https://img.shields.io/badge/Release-v0.1.0-FF8A3D?style=flat-square&logo=github&logoColor=white" alt="Release v0.1.0"></a>
+    <a href="https://github.com/lora-sys/daycue/releases/tag/v0.1.0"><img src="https://img.shields.io/badge/v0.1.0-FF8A3D?style=flat-square&logo=github&logoColor=white" alt="Release v0.1.0"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-3DA639?style=flat-square&logo=opensourceinitiative&logoColor=white" alt="License MIT"></a>
   </p>
 </div>
