@@ -76,7 +76,7 @@ SwiftPM 结构：5 个库 target 加 1 个可执行 target，测试 3 个。
 
 | Target | 单一职责 | 公开契约 | 依赖 |
 | --- | --- | --- | --- |
-| DayCueDomain | 纯值类型与规则：Task、DailyPlan、状态语义、草稿校验、事件 key 推导、Timing 常量 | 模型与纯函数，无 I/O、无 AppKit | 无 |
+| DayCueDomain | 纯值类型与规则：Task、DailyPlan、状态语义、草稿校验、事件 key 推导、Timing 常量、菜单栏任务摘要选择 | 模型与纯函数，无 I/O、无 AppKit | 无 |
 | DayCueStore | 唯一做文件读写的模块：原子写、`.bak` 回退、schema 迁移、单实例锁 | `PlanRepository`（load / savePlan / updateStatus / listDates）、`EventLogStore`（contains / append）、`SettingsStore`（load / save） | Domain |
 | DayCueScheduler | 唯一决定何时提醒：校对算法、去重、宽限窗口、暂停、合并分组、唤醒补卡、单次定时器 | `reconcile(now:reason:)`、`nextFireDate`、`SchedulerService` actor；通过 `PromptPresenting` 协议输出展示请求 | Domain、Store |
 | DayCuePresentation | 唯一拥有提醒窗口与系统通知：全屏面板、HUD 面板、恢复卡、UN 通知兜底及回调；不判断时间 | 实现 `PromptPresenting`；回调 `onStatusPicked(taskID, status)`、`onClosed` | Domain |
@@ -85,7 +85,7 @@ SwiftPM 结构：5 个库 target 加 1 个可执行 target，测试 3 个。
 
 依赖方向：`Domain <- Store <- Scheduler <- App`，Presentation 与 UI 只依赖 Domain，由 App 注入。Scheduler 不 import AppKit 或 UI，窗口关闭不影响调度；Presentation 不 import Store；UI 不直接读写文件。提醒所有权拆成三层：Scheduler 决定何时与是否，Presentation 决定如何显示，Store 决定如何落盘，App 决定何时触发校对（保存、启动、唤醒、解锁、时钟变化、跨日、暂停切换、定时器到期）。
 
-测试目标：`DayCueDomainTests` 覆盖校验、重叠、事件 key；`DayCueStoreTests` 覆盖原子写、损坏回退、版本拒绝、状态即时落盘；`DayCueSchedulerTests` 用注入的时钟、计划和事件日志驱动纯校对函数，覆盖相邻合并、短任务、宽限、睡眠唤醒、时钟回拨、暂停、重启，不等待真实时间、不弹窗。
+测试目标：`DayCueDomainTests` 覆盖校验、重叠、事件 key 与菜单栏任务摘要选择；`DayCueStoreTests` 覆盖原子写、损坏回退、版本拒绝、状态即时落盘；`DayCueSchedulerTests` 用注入的时钟、计划和事件日志驱动纯校对函数，覆盖相邻合并、短任务、宽限、睡眠唤醒、时钟回拨、暂停、重启，不等待真实时间、不弹窗。
 
 ## 4. 调度与提醒状态机
 
@@ -142,7 +142,7 @@ key 带上锚点分钟，保证用户把任务改到新时段后新事件能正�
 ## 6. 生命周期与菜单栏
 
 - 激活策略为 `.regular`，保留 Dock 图标，不常驻纯菜单栏模式。主窗口是一个 SwiftUI Window，内含今日计划与历史记录两个视图切换，外加设置面板。关闭主窗口只是隐藏，`applicationShouldTerminateAfterLastWindowClosed` 返回 false，调度器和菜单栏继续运行；点击 Dock 图标通过 `applicationShouldHandleReopen` 重新显示窗口并恢复上次视图。
-- 菜单栏用 `NSStatusItem`，模板图标（沙漏 SF Symbol，`isTemplate = true`），不设标题文字、数字徽章、倒计时或进度。菜单项按 F08：打开今日计划、历史记录、分隔线、暂停提醒或恢复提醒（按当前状态二选一）、分隔线、退出 DayCue。打开窗口时激活应用并切到对应视图；暂停项带勾选状态。
+- 菜单栏用 `NSStatusItem`，模板图标（沙漏 SF Symbol，`isTemplate = true`），不设标题文字、数字徽章、倒计时或进度。点击图标不展开 `NSMenu`，而是显示一个不抢焦点的 borderless `NSPanel`（`.popUpMenu` 层级、`.nonactivatingPanel`），锚定在状态栏按钮下方并按所在屏幕可见区域收边。卡片内容由 `DayCueDomain` 的 `MenuBarPlanDigest` 纯函数从当天已保存计划选出：进行中的任务距离为 0，否则取距开始或结束时间最近的至多 4 项，再按时间顺序展示；每行显示任务名、时间段与阶段（进行中/待开始/未确认）或已确认状态（已完成/未完成/跳过）徽章，当前任务高亮；今天无任务时显示空状态。阶段标签只由时钟推算用于展示，不写回任务状态。卡片底部提供今日计划、历史记录、暂停提醒或恢复提醒（按当前状态二选一）、退出四个按钮：打开窗口时激活应用并切到对应视图，暂停切换立即写 settings，退出仍经 `applicationShouldTerminate` 确认。卡片在点击外部、应用失活、屏幕参数变化或打开主窗口时关闭。
 - 不显示 Dock 角标，不使用 `NSApp.dockTile.badgeLabel`，不申请系统通知角标权限。
 - 退出：Cmd+Q 与菜单栏退出都经 `applicationShouldTerminate`。若今天存在已保存计划、提醒未暂停且仍有未触发的后续事件，弹出 `NSAlert` 说明退出后这些提醒不会触发、未确认状态可在历史记录修正，按钮为退出与取消；否则直接退出。退出前不补写任何状态。
 - 登录项：设置页开关直接调用 `SMAppService.mainApp.register()` 与 `unregister()`，状态每次从 `SMAppService.mainApp.status` 读取，包括需要用户批准的情况，错误在设置页内联显示。该功能要求以签名后的 `.app` 运行，建议从“应用程序”目录测试；本机 ad-hoc 签名下的登录项注册未做跨重启验证，列为未验证项。
@@ -208,6 +208,6 @@ F01 至 F08 映射：
 | F05 状态记录 | 结束时展示 已完成、未完成、跳过 三按钮，单击即写盘；相邻任务与下一项开始合并；最后一项有入口；忽略后保持 pending |
 | F06 历史记录 | 按日期查询计划与状态；修正立即写盘并刷新；测试断言时间经过与关闭提示不改变状态 |
 | F07 异常恢复 | 重启与睡眠唤醒后按校对算法恢复；过期事件不补弹；fired 先落盘再展示，同一 key 不二次触发；权限被拒绝时说明影响且保存不受阻 |
-| F08 菜单栏 | 模板图标无常驻文字、徽章或倒计时；菜单含打开今日计划、历史记录、暂停或恢复、退出四项；暂停期间到期事件不展示且恢复后不补发 |
+| F08 菜单栏 | 模板图标无常驻文字、徽章或倒计时；点击弹出紧凑卡片显示当天最近至多 4 项任务（含空状态），底部保留打开今日计划、历史记录、暂停或恢复、退出四项；暂停期间到期事件不展示且恢复后不补发 |
 
 阶段 3 至 5 的动画参数、实机测试矩阵、签名与 DMG 命令由对应规划文档负责，本文件只定义它们依赖的数据、调度与生命周期边界。

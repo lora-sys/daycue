@@ -2,6 +2,12 @@
 
 Notable changes to DayCue are recorded here. The format follows Keep a Changelog and versions follow Semantic Versioning.
 
+## [Unreleased]
+
+### Added
+
+- Menu bar popup: clicking the status item opens a compact card with the day's saved plan tasks nearest to the current time (up to 4, chronological, with time range and phase/status badge, current task highlighted, empty state when none), keeping 今日计划, 历史记录, pause/resume and quit actions in the footer. Selection logic lives in `DayCueDomain` (`MenuBarPlanDigest`) with unit tests.
+
 ## [v0.1.0] - 2026-12-14
 
 ### Added

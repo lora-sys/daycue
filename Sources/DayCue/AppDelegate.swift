@@ -21,8 +21,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let scheduler: SchedulerService
 
     private let instanceLock: SingleInstanceLock?
+    private let menuBarPanel = MenuBarPlanPanelController()
     private var statusItem: NSStatusItem?
-    private var pauseMenuItem: NSMenuItem?
     private weak var mainWindow: NSWindow?
     private var closePromptActive = false
     private var terminationPromptActive = false
@@ -110,6 +110,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         screenState.onResume = { [weak self] reason in
             self?.reconcileScheduler(reason)
         }
+        menuBarPanel.onOpenToday = { [weak self] in
+            self?.showTodayFromMenu()
+        }
+        menuBarPanel.onOpenHistory = { [weak self] in
+            self?.showHistoryFromMenu()
+        }
+        menuBarPanel.onTogglePause = { [weak self] in
+            guard let self else { return }
+            self.viewModel.requestPausedChange(!self.viewModel.remindersPaused)
+            self.updateStatusItem()
+        }
+        menuBarPanel.onQuit = {
+            NSApp.terminate(nil)
+        }
     }
 
     // MARK: - Lifecycle
@@ -150,6 +164,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        menuBarPanel.close()
         for token in observerTokens {
             NotificationCenter.default.removeObserver(token)
             NSWorkspace.shared.notificationCenter.removeObserver(token)
@@ -253,6 +268,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func showMainWindow() {
+        menuBarPanel.close()
         initialVisibilityHandled = true
         if mainWindow == nil {
             configureExistingWindows()
@@ -397,32 +413,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         item.button?.image = StatusIcon.image(paused: viewModel.remindersPaused)
         item.button?.toolTip = "DayCue 日序"
         item.button?.setAccessibilityLabel("DayCue 日序菜单栏入口")
-
-        let menu = NSMenu()
-        menu.autoenablesItems = false
-
-        let openToday = NSMenuItem(title: "打开今日计划", action: #selector(openTodayFromStatus), keyEquivalent: "")
-        openToday.target = self
-        menu.addItem(openToday)
-
-        let openHistory = NSMenuItem(title: "打开历史记录", action: #selector(openHistoryFromStatus), keyEquivalent: "")
-        openHistory.target = self
-        menu.addItem(openHistory)
-
-        menu.addItem(.separator())
-
-        let pause = NSMenuItem(title: "暂停提醒", action: #selector(togglePauseFromStatus), keyEquivalent: "")
-        pause.target = self
-        menu.addItem(pause)
-        pauseMenuItem = pause
-
-        menu.addItem(.separator())
-
-        let quit = NSMenuItem(title: "退出 DayCue", action: #selector(quitFromStatus), keyEquivalent: "")
-        quit.target = self
-        menu.addItem(quit)
-
-        item.menu = menu
+        item.button?.target = self
+        item.button?.action = #selector(togglePlanPopoverFromStatus)
+        _ = item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
         statusItem = item
         updateStatusItem()
     }
@@ -431,25 +424,39 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let paused = viewModel.remindersPaused
         statusItem?.button?.image = StatusIcon.image(paused: paused)
         statusItem?.button?.toolTip = paused ? "DayCue 日序（提醒已暂停）" : "DayCue 日序"
-        pauseMenuItem?.title = paused ? "恢复提醒" : "暂停提醒"
-        pauseMenuItem?.state = paused ? .on : .off
+        statusItem?.button?.setAccessibilityLabel(paused ? "DayCue 日序，提醒已暂停" : "DayCue 日序，提醒运行中")
     }
 
-    @objc private func openTodayFromStatus() {
-        showTodayFromMenu()
+    @objc private func togglePlanPopoverFromStatus() {
+        menuBarPanel.toggle(anchor: statusButtonScreenFrame()) { [weak self] in
+            self?.makeMenuBarContent()
+        }
     }
 
-    @objc private func openHistoryFromStatus() {
-        showHistoryFromMenu()
+    private func statusButtonScreenFrame() -> NSRect? {
+        guard let button = statusItem?.button, let window = button.window else { return nil }
+        let rectInWindow = button.convert(button.bounds, to: nil)
+        return window.convertToScreen(rectInWindow)
     }
 
-    @objc private func togglePauseFromStatus() {
-        viewModel.requestPausedChange(!viewModel.remindersPaused)
-        updateStatusItem()
-    }
-
-    @objc private func quitFromStatus() {
-        NSApp.terminate(nil)
+    private func makeMenuBarContent() -> MenuBarPlanContent {
+        let clock = DayClock()
+        let now = Date()
+        let key = clock.dateKey(for: now)
+        let tasks: [Task]
+        do {
+            tasks = try repository.loadPlan(for: key).plan?.tasks ?? []
+        } catch {
+            AppLog.write("menu bar plan load failed: \(error.localizedDescription)")
+            tasks = []
+        }
+        let entries = MenuBarPlanDigest.nearestEntries(from: tasks, atMinute: clock.minuteOfDay(for: now))
+        return MenuBarPlanContent(
+            dateLabel: DateDisplay.shortDate(forKey: key, clock: clock),
+            totalCount: tasks.count,
+            entries: entries,
+            remindersPaused: viewModel.remindersPaused
+        )
     }
 
     func showTodayFromMenu() {
