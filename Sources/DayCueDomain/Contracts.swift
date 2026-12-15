@@ -131,6 +131,7 @@ public struct LockedNotificationRequest: Equatable, Sendable {
     public let title: String
     public let startMinute: Int
     public let endMinute: Int
+    public let soundEnabled: Bool
 
     public init(
         key: String,
@@ -139,7 +140,8 @@ public struct LockedNotificationRequest: Equatable, Sendable {
         taskID: UUID,
         title: String,
         startMinute: Int,
-        endMinute: Int
+        endMinute: Int,
+        soundEnabled: Bool = true
     ) {
         self.key = key
         self.kind = kind
@@ -148,6 +150,7 @@ public struct LockedNotificationRequest: Equatable, Sendable {
         self.title = title
         self.startMinute = startMinute
         self.endMinute = endMinute
+        self.soundEnabled = soundEnabled
     }
 }
 

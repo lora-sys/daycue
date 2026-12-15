@@ -72,14 +72,15 @@ private func makeInput(
     recorded: [EventRecord] = [],
     paused: Bool = false,
     locked: Bool = false,
-    authorized: Bool = false
+    authorized: Bool = false,
+    soundEnabled: Bool = true
 ) -> ReconcileInput {
     ReconcileInput(
         now: now,
         reason: reason,
         plan: plan,
         recorded: recorded,
-        settings: Settings(remindersPaused: paused),
+        settings: Settings(remindersPaused: paused, soundEnabled: soundEnabled),
         isLocked: locked,
         notificationAuthorized: authorized,
         clock: testClock()
@@ -347,6 +348,54 @@ struct SchedulerEngineTests {
             endMinute: 600
         ))])
         #expect(end.nextFireDate == nil)
+    }
+
+    @Test("locked notifications carry the persisted sound preference")
+    func lockedNotificationsRespectSoundSetting() {
+        let task = makeTask("写代码", 9 * 60, 10 * 60)
+        let plan = makePlan(day, [task])
+
+        let mutedPrewrap = SchedulerEngine.reconcile(makeInput(
+            now: at(day, 9, 55),
+            plan: plan,
+            locked: true,
+            authorized: true,
+            soundEnabled: false
+        ))
+        guard case .lockedNotification(let mutedRequest)? = mutedPrewrap.actions.first else {
+            Issue.record("expected locked notification for muted prewrap")
+            return
+        }
+        #expect(mutedRequest.kind == .prewrap)
+        #expect(mutedRequest.soundEnabled == false)
+
+        let mutedEnd = SchedulerEngine.reconcile(makeInput(
+            now: at(day, 10, 0),
+            plan: plan,
+            recorded: mutedPrewrap.records,
+            locked: true,
+            authorized: true,
+            soundEnabled: false
+        ))
+        guard case .lockedNotification(let mutedEndRequest)? = mutedEnd.actions.first else {
+            Issue.record("expected locked notification for muted end")
+            return
+        }
+        #expect(mutedEndRequest.kind == .end)
+        #expect(mutedEndRequest.soundEnabled == false)
+
+        let loudEnd = SchedulerEngine.reconcile(makeInput(
+            now: at(day, 10, 0),
+            plan: plan,
+            locked: true,
+            authorized: true
+        ))
+        guard case .lockedNotification(let loudRequest)? = loudEnd.actions.first else {
+            Issue.record("expected locked notification for loud end")
+            return
+        }
+        #expect(loudRequest.kind == .end)
+        #expect(loudRequest.soundEnabled == true)
     }
 
     @Test("locked without permission suppresses every due event")

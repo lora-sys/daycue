@@ -13,7 +13,7 @@ public struct TodayView: View {
 
     public var body: some View {
         VStack(spacing: 12) {
-            TodayHeroBanner()
+            TodayHeroBanner(dateLabel: viewModel.todayDateLabel)
                 .frame(height: 148)
             planCard
         }
@@ -59,8 +59,36 @@ public struct TodayView: View {
     private var cardHeader: some View {
         HStack(spacing: 10) {
             ZStack {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(DayCueTheme.orangeSoft)
+                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [Color(hex: 0xFFF4E6), Color(hex: 0xFFDFC2)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 11, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: [Color.white.opacity(0.6), Color.white.opacity(0.0)],
+                                    startPoint: .top,
+                                    endPoint: .center
+                                )
+                            )
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 11, style: .continuous)
+                            .strokeBorder(
+                                LinearGradient(
+                                    colors: [Color.white.opacity(0.95), DayCueTheme.orange.opacity(0.22)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                ),
+                                lineWidth: 1
+                            )
+                    )
+                    .shadow(color: DayCueTheme.orange.opacity(0.18), radius: 6, x: 0, y: 2)
                 Image(systemName: "calendar")
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(DayCueTheme.orangeDeep)
@@ -72,9 +100,32 @@ public struct TodayView: View {
                 .foregroundStyle(DayCueTheme.ink)
 
             Text(viewModel.todayDateLabel)
-                .font(.system(size: 13.5, weight: .medium))
-                .foregroundStyle(DayCueTheme.inkSecondary)
-                .padding(.top, 3)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(DayCueTheme.orangeDeep.opacity(0.92))
+                .padding(.horizontal, 9)
+                .padding(.vertical, 4)
+                .background(
+                    Capsule()
+                        .fill(
+                            LinearGradient(
+                                colors: [Color.white.opacity(0.78), Color(hex: 0xFFF2E5).opacity(0.62)],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        )
+                )
+                .overlay(
+                    Capsule()
+                        .strokeBorder(
+                            LinearGradient(
+                                colors: [Color.white.opacity(0.95), DayCueTheme.orange.opacity(0.20)],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            ),
+                            lineWidth: 1
+                        )
+                )
+                .padding(.top, 2)
                 .lineLimit(1)
 
             Spacer(minLength: 8)
@@ -83,9 +134,16 @@ public struct TodayView: View {
                 Text(viewModel.todayTaskCountLabel)
                     .font(.system(size: 11.5, weight: .medium))
                     .foregroundStyle(DayCueTheme.inkSecondary)
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 4)
-                    .background(Capsule().fill(DayCueTheme.surfaceMuted))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(
+                        Capsule()
+                            .fill(Color.white.opacity(0.46))
+                    )
+                    .overlay(
+                        Capsule()
+                            .strokeBorder(Color.white.opacity(0.8), lineWidth: 1)
+                    )
             }
 
             Button {
@@ -157,7 +215,13 @@ public struct TodayView: View {
         VStack(spacing: 0) {
             Spacer(minLength: 8)
             VStack(spacing: 13) {
-                BrandMarkView(size: 62)
+                ZStack {
+                    Circle()
+                        .fill(DayCueTheme.orange.opacity(0.16))
+                        .frame(width: 96, height: 96)
+                        .blur(radius: 16)
+                    BrandMarkView(size: 62)
+                }
                 Text(viewModel.todayReadOnly ? "这一天暂无计划" : "今天还没有安排")
                     .font(.system(size: 20, weight: .semibold))
                     .foregroundStyle(DayCueTheme.ink)
@@ -183,12 +247,35 @@ public struct TodayView: View {
             .padding(.horizontal, 28)
             .frame(maxWidth: 520)
             .background(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(Color(hex: 0xFFF9F3).opacity(0.9))
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.62), Color(hex: 0xFFF8F1).opacity(0.38)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: [Color.white.opacity(0.4), Color.white.opacity(0)],
+                                    startPoint: .top,
+                                    endPoint: .center
+                                )
+                            )
+                    )
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .stroke(DayCueTheme.lineStrong.opacity(0.85), style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .stroke(
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.9), DayCueTheme.glassEdge.opacity(0.85)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        style: StrokeStyle(lineWidth: 1, dash: [5, 4])
+                    )
             )
             Spacer(minLength: 14)
         }
@@ -203,20 +290,32 @@ public struct TodayView: View {
                 if viewModel.savedBannerVisible {
                     Label("已保存", systemImage: "checkmark.circle.fill")
                         .foregroundStyle(DayCueTheme.completed)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.system(size: 12.5, weight: .semibold))
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 4)
+                        .background(Capsule().fill(Color.white.opacity(0.55)))
+                        .overlay(Capsule().strokeBorder(DayCueTheme.completed.opacity(0.26), lineWidth: 1))
+                        .transition(.opacity.combined(with: .scale(scale: 0.94)))
                 } else if viewModel.isDirty {
                     HStack(spacing: 6) {
                         Circle()
                             .fill(DayCueTheme.orange)
                             .frame(width: 6, height: 6)
+                            .shadow(color: DayCueTheme.orange.opacity(0.6), radius: 3)
                         Text(viewModel.todayReadOnly ? "只读计划无法保存修改" : "有未保存的修改")
                             .font(.system(size: 12))
                             .foregroundStyle(DayCueTheme.inkSecondary)
                     }
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 4)
+                    .background(Capsule().fill(DayCueTheme.orange.opacity(0.10)))
+                    .overlay(Capsule().strokeBorder(DayCueTheme.orange.opacity(0.18), lineWidth: 1))
+                    .transition(.opacity)
                 } else {
                     Text("修改后按 ⌘S 保存；保存后由 DayCue 在后台按时提醒")
                         .font(.system(size: 12))
                         .foregroundStyle(DayCueTheme.inkSecondary)
+                        .transition(.opacity)
                 }
             }
             .animation(.easeOut(duration: 0.2), value: viewModel.savedBannerVisible)
@@ -231,7 +330,10 @@ public struct TodayView: View {
                     Text("保存今日计划")
                     Text("⌘S")
                         .font(.system(size: 11, weight: .medium))
-                        .opacity(0.78)
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 1)
+                        .background(Capsule().fill(Color.white.opacity(0.18)))
+                        .opacity(0.92)
                 }
             }
             .buttonStyle(DayCuePrimaryButtonStyle())
@@ -243,83 +345,154 @@ public struct TodayView: View {
         .padding(.top, 10)
         .padding(.bottom, 14)
         .overlay(alignment: .top) {
-            Rectangle()
-                .fill(DayCueTheme.line.opacity(0.8))
-                .frame(height: 1)
-                .padding(.horizontal, 20)
+            LinearGradient(
+                colors: [Color.white.opacity(0.0), DayCueTheme.glassEdge.opacity(0.65), Color.white.opacity(0.0)],
+                startPoint: .leading,
+                endPoint: .trailing
+            )
+            .frame(height: 1)
+            .padding(.horizontal, 20)
         }
     }
 }
 
 private struct TodayHeroBanner: View {
+    let dateLabel: String
+
     var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .topTrailing) {
-                LinearGradient(
-                    colors: [Color(hex: 0xF7E2D5), Color(hex: 0xFBE9DD), Color(hex: 0xFDF4EA)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
+        ZStack(alignment: .trailing) {
+            LinearGradient(
+                colors: [Color(hex: 0xF7E0D2), Color(hex: 0xFBE7D9), Color(hex: 0xFDF4EA)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
 
-                BannerSkyline()
-                    .fill(
-                        LinearGradient(
-                            colors: [Color(hex: 0xEABFA9).opacity(0.62), Color(hex: 0xF3D5C4).opacity(0.30)],
-                            startPoint: .bottom,
-                            endPoint: .top
-                        )
-                    )
-                    .frame(width: geo.size.width * 0.62, height: geo.size.height * 0.66)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                    .offset(x: -geo.size.width * 0.26)
-
-                if let image = CharacterLibrary.image(named: CharacterLibrary.Portrait.hero) {
-                    Image(nsImage: image)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: geo.size.height * 1.06, height: geo.size.height * 1.02)
-                        .clipped()
-                        .mask(
+            GeometryReader { geo in
+                ZStack(alignment: .topTrailing) {
+                    Circle()
+                        .fill(Color.white.opacity(0.55))
+                        .frame(width: 300, height: 300)
+                        .blur(radius: 44)
+                        .position(x: geo.size.width * 0.86, y: -12)
+                    Circle()
+                        .fill(DayCueTheme.auroraPeach.opacity(0.55))
+                        .frame(width: 260, height: 260)
+                        .blur(radius: 46)
+                        .position(x: geo.size.width * 0.14, y: geo.size.height * 0.94)
+                    BannerSkyline()
+                        .fill(
                             LinearGradient(
-                                stops: [
-                                    .init(color: .clear, location: 0),
-                                    .init(color: .black, location: 0.30),
-                                    .init(color: .black, location: 1)
-                                ],
-                                startPoint: .leading,
-                                endPoint: .trailing
+                                colors: [Color(hex: 0xEABFA9).opacity(0.52), Color(hex: 0xF3D5C4).opacity(0.16)],
+                                startPoint: .bottom,
+                                endPoint: .top
                             )
                         )
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
-                        .accessibilityHidden(true)
-                } else {
-                    BrandMarkView(size: 72, showsPlate: false)
-                        .opacity(0.35)
-                        .padding(.trailing, 46)
-                        .frame(maxHeight: .infinity)
-                        .accessibilityHidden(true)
+                        .frame(width: geo.size.width * 0.62, height: geo.size.height * 0.70)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                        .offset(x: -geo.size.width * 0.26)
                 }
+            }
+            .allowsHitTesting(false)
 
+            if let image = CharacterLibrary.image(named: CharacterLibrary.Portrait.hero) {
+                Image(nsImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 158, height: 151)
+                    .clipped()
+                    .mask(
+                        LinearGradient(
+                            stops: [
+                                .init(color: .clear, location: 0),
+                                .init(color: .black, location: 0.30),
+                                .init(color: .black, location: 1)
+                            ],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                    )
+                    .accessibilityHidden(true)
+            } else {
+                BrandMarkView(size: 72, showsPlate: false)
+                    .opacity(0.35)
+                    .padding(.trailing, 46)
+                    .accessibilityHidden(true)
+            }
+
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: [Color.white.opacity(0.28), Color.white.opacity(0.0)],
+                        startPoint: .topLeading,
+                        endPoint: .center
+                    )
+                )
+                .allowsHitTesting(false)
+
+            HStack {
                 VStack(alignment: .leading, spacing: 7) {
+                    HStack(spacing: 5) {
+                        Image(systemName: "sun.max.fill")
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(DayCueTheme.orange)
+                        Text("今日 · \(dateLabel)")
+                            .font(.system(size: 11.5, weight: .semibold))
+                            .foregroundStyle(DayCueTheme.orangeDeep.opacity(0.94))
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(
+                        Capsule()
+                            .fill(
+                                LinearGradient(
+                                    colors: [Color.white.opacity(0.84), Color(hex: 0xFFF4E8).opacity(0.58)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                            )
+                    )
+                    .overlay(
+                        Capsule()
+                            .strokeBorder(
+                                LinearGradient(
+                                    colors: [Color.white.opacity(0.98), DayCueTheme.orange.opacity(0.24)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                ),
+                                lineWidth: 1
+                            )
+                    )
+                    .shadow(color: DayCueTheme.orange.opacity(0.16), radius: 6, x: 0, y: 2)
+
                     Text(Self.greeting())
                         .font(.system(size: 29, weight: .bold))
                         .foregroundStyle(DayCueTheme.ink)
+                        .shadow(color: Color.white.opacity(0.55), radius: 1, x: 0, y: 1)
                     Text("专注当下的一件事，今天也会比昨天更进一步。")
                         .font(.system(size: 13.5, weight: .medium))
-                        .foregroundStyle(DayCueTheme.ink.opacity(0.68))
+                        .foregroundStyle(DayCueTheme.ink.opacity(0.70))
                         .lineLimit(2)
                 }
                 .padding(.leading, 26)
-                .padding(.trailing, geo.size.height * 1.0)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                .padding(.trailing, 170)
+                Spacer(minLength: 0)
             }
         }
+        .frame(height: 148)
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .stroke(Color.white.opacity(0.65), lineWidth: 1)
+                .strokeBorder(
+                    LinearGradient(
+                        colors: [Color.white.opacity(0.95), Color.white.opacity(0.35), DayCueTheme.glassEdge.opacity(0.55)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 1
+                )
         )
-        .shadow(color: Color(hex: 0xC98A4A).opacity(0.10), radius: 16, x: 0, y: 7)
+        .shadow(color: DayCueTheme.glassShadow.opacity(0.18), radius: 20, x: 0, y: 9)
+        .shadow(color: DayCueTheme.glassShadow.opacity(0.06), radius: 4, x: 0, y: 1)
         .accessibilityElement(children: .combine)
     }
 
@@ -373,6 +546,13 @@ private struct TodayTaskRow: View {
     let draft: TaskDraft
     let isLast: Bool
     var focus: FocusState<FocusTarget?>.Binding
+    @StateObject private var hover = HoverModel()
+    @StateObject private var deleteHover = HoverModel()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var rowFocused: Bool {
+        focus.wrappedValue?.taskID == draft.id
+    }
 
     private var errors: [String] {
         guard let row = viewModel.rowErrors[draft.id] else { return [] }
@@ -413,6 +593,12 @@ private struct TodayTaskRow: View {
                 .fill(Color.clear)
                 .frame(width: 2, height: 21)
             ZStack {
+                if isActiveNow {
+                    Circle()
+                        .fill(DayCueTheme.orange.opacity(0.28))
+                        .frame(width: 22, height: 22)
+                        .blur(radius: 4)
+                }
                 Circle()
                     .fill(isActiveNow ? DayCueTheme.orange : DayCueTheme.surface)
                     .frame(width: 12, height: 12)
@@ -440,7 +626,7 @@ private struct TodayTaskRow: View {
                     .frame(width: 6, height: 6)
                     .help("未保存的修改")
 
-                fieldBox(error: viewModel.rowErrors[draft.id]?[.start] != nil) {
+                fieldBox(error: viewModel.rowErrors[draft.id]?[.start] != nil, focused: focus.wrappedValue == FocusTarget(taskID: draft.id, field: .start)) {
                     TextField("09:00", text: Binding(
                         get: { viewModel.draft(for: draft.id)?.startText ?? "" },
                         set: { viewModel.updateDraftStart(id: draft.id, text: $0) }
@@ -460,7 +646,7 @@ private struct TodayTaskRow: View {
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(DayCueTheme.inkSecondary)
 
-                fieldBox(error: viewModel.rowErrors[draft.id]?[.end] != nil) {
+                fieldBox(error: viewModel.rowErrors[draft.id]?[.end] != nil, focused: focus.wrappedValue == FocusTarget(taskID: draft.id, field: .end)) {
                     TextField("10:00", text: Binding(
                         get: { viewModel.draft(for: draft.id)?.endText ?? "" },
                         set: { viewModel.updateDraftEnd(id: draft.id, text: $0) }
@@ -476,7 +662,7 @@ private struct TodayTaskRow: View {
                 .frame(width: Self.timeFieldWidth)
                 .disabled(viewModel.todayReadOnly)
 
-                fieldBox(error: viewModel.rowErrors[draft.id]?[.title] != nil) {
+                fieldBox(error: viewModel.rowErrors[draft.id]?[.title] != nil, focused: focus.wrappedValue == FocusTarget(taskID: draft.id, field: .title)) {
                     TextField("任务名称", text: Binding(
                         get: { viewModel.draft(for: draft.id)?.title ?? "" },
                         set: { viewModel.updateDraftTitle(id: draft.id, text: $0) }
@@ -495,12 +681,22 @@ private struct TodayTaskRow: View {
                 } label: {
                     Image(systemName: "trash")
                         .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(viewModel.todayReadOnly ? DayCueTheme.inkSecondary.opacity(0.35) : DayCueTheme.inkSecondary)
+                        .foregroundStyle(
+                            viewModel.todayReadOnly
+                                ? DayCueTheme.inkSecondary.opacity(0.35)
+                                : (deleteHover.hovering ? DayCueTheme.danger : DayCueTheme.inkSecondary)
+                        )
                         .frame(width: 28, height: 28)
+                        .background(
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .fill(deleteHover.hovering ? DayCueTheme.danger.opacity(0.10) : Color.clear)
+                        )
                         .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 }
                 .buttonStyle(.plain)
                 .disabled(viewModel.todayReadOnly)
+                .onHover { deleteHover.hovering = $0 }
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: deleteHover.hovering)
                 .help("删除任务")
                 .accessibilityLabel("删除任务 \(draft.title)")
             }
@@ -524,34 +720,48 @@ private struct TodayTaskRow: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .background(
-            RoundedRectangle(cornerRadius: 13, style: .continuous)
-                .fill(isActiveNow ? DayCueTheme.orangeTint : DayCueTheme.surfaceRow)
+        .dayCueRow(
+            cornerRadius: 13,
+            active: isActiveNow || rowFocused,
+            hovered: hover.hovering,
+            error: !errors.isEmpty
         )
-        .overlay(
-            RoundedRectangle(cornerRadius: 13, style: .continuous)
-                .stroke(
-                    errors.isEmpty
-                        ? (isActiveNow ? DayCueTheme.orange.opacity(0.30) : DayCueTheme.line)
-                        : DayCueTheme.danger.opacity(0.45),
-                    lineWidth: 1
-                )
-        )
-        .shadow(color: Color(hex: 0xC98A4A).opacity(0.06), radius: 5, x: 0, y: 2)
+        .onHover { hover.hovering = $0 }
+        .contentShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
     }
 
-    private func fieldBox<Content: View>(error: Bool, @ViewBuilder content: () -> Content) -> some View {
+    private func fieldBox<Content: View>(error: Bool, focused: Bool, @ViewBuilder content: () -> Content) -> some View {
         content()
             .textFieldStyle(.plain)
             .padding(.horizontal, 7)
             .frame(height: 34)
             .background(
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(error ? Color(hex: 0xFDF3F1) : DayCueTheme.surfaceMuted.opacity(0.60))
+                    .fill(
+                        error
+                            ? Color(hex: 0xFDF3F1).opacity(0.92)
+                            : focused
+                                ? Color.white.opacity(0.94)
+                                : DayCueTheme.surfaceMuted.opacity(0.55)
+                    )
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .stroke(error ? DayCueTheme.danger.opacity(0.55) : DayCueTheme.line.opacity(0.9), lineWidth: 1)
+                    .stroke(
+                        error
+                            ? DayCueTheme.danger.opacity(0.58)
+                            : focused
+                                ? DayCueTheme.orange.opacity(0.62)
+                                : DayCueTheme.line.opacity(0.72),
+                        lineWidth: focused && !error ? 1.3 : 1
+                    )
             )
+            .shadow(
+                color: focused && !error ? DayCueTheme.orange.opacity(0.16) : .clear,
+                radius: 4,
+                x: 0,
+                y: 1
+            )
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: focused)
     }
 }

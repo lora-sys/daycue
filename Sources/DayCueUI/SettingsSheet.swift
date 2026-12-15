@@ -19,9 +19,30 @@ public struct SettingsSheet: View {
             }
             footer
         }
-        .padding(24)
+        .padding(22)
         .frame(width: 500)
-        .background(DayCueTheme.cream)
+        .background {
+            ZStack {
+                LinearGradient(
+                    colors: [Color(hex: 0xFDF8F2), DayCueTheme.cream, Color(hex: 0xFBEFE3)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                GeometryReader { geo in
+                    Circle()
+                        .fill(DayCueTheme.auroraPeach.opacity(0.55))
+                        .frame(width: 300, height: 300)
+                        .blur(radius: 70)
+                        .position(x: geo.size.width * 0.92, y: geo.size.height * 0.06)
+                    Circle()
+                        .fill(DayCueTheme.auroraRose.opacity(0.38))
+                        .frame(width: 260, height: 260)
+                        .blur(radius: 76)
+                        .position(x: geo.size.width * 0.08, y: geo.size.height * 0.90)
+                }
+                .allowsHitTesting(false)
+            }
+        }
         .onAppear {
             viewModel.refreshSystemState()
         }
@@ -31,28 +52,18 @@ public struct SettingsSheet: View {
         HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("设置")
-                    .font(.system(size: 20, weight: .bold))
+                    .font(.system(size: 21, weight: .bold))
                     .foregroundStyle(DayCueTheme.ink)
                 Text("提醒、启动与本地数据")
                     .font(.system(size: 12))
                     .foregroundStyle(DayCueTheme.inkSecondary)
             }
             Spacer()
-            Button {
+            SettingsCloseButton {
                 dismiss()
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(DayCueTheme.inkSecondary)
-                    .frame(width: 28, height: 28)
-                    .background(Circle().fill(DayCueTheme.surfaceMuted))
             }
-            .buttonStyle(.plain)
-            .keyboardShortcut(.cancelAction)
-            .help("关闭设置")
-            .accessibilityLabel("关闭设置")
         }
-        .padding(.bottom, 16)
+        .padding(.bottom, 15)
     }
 
     private var remindersSection: some View {
@@ -77,6 +88,44 @@ public struct SettingsSheet: View {
                     .toggleStyle(.switch)
                     .tint(DayCueTheme.orange)
                     .accessibilityLabel("暂停所有提醒")
+                }
+                Divider()
+                    .overlay(
+                        LinearGradient(
+                            colors: [Color.clear, DayCueTheme.glassEdge.opacity(0.8), Color.clear],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                    )
+                    .padding(.vertical, 2)
+                HStack(alignment: .top, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("提醒音效")
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundStyle(DayCueTheme.ink)
+                        Text("开始、收尾、结束确认与继续提示会播放轻柔的玻璃铃声；锁屏系统通知也会按此开关发声。铃声由本机实时合成。")
+                            .font(.system(size: 11))
+                            .foregroundStyle(DayCueTheme.inkSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 8)
+                    HStack(spacing: 8) {
+                        Button("试听") {
+                            viewModel.previewSound()
+                        }
+                        .buttonStyle(DayCueSecondaryButtonStyle())
+                        .disabled(!viewModel.soundEnabled)
+                        .help(viewModel.soundEnabled ? "播放开始提醒的音效" : "开启提醒音效后可试听")
+                        .accessibilityLabel("试听提醒音效")
+                        Toggle("", isOn: Binding(
+                            get: { viewModel.soundEnabled },
+                            set: { viewModel.requestSoundEnabledChange($0) }
+                        ))
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                        .tint(DayCueTheme.orange)
+                        .accessibilityLabel("提醒音效")
+                    }
                 }
                 if let error = viewModel.settingsError {
                     Text(error)
@@ -199,11 +248,56 @@ public struct SettingsSheet: View {
             .buttonStyle(DayCuePrimaryButtonStyle())
             .keyboardShortcut(.defaultAction)
         }
-        .padding(.top, 16)
+        .padding(.top, 14)
     }
 
     private var appVersion: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1.0"
+    }
+}
+
+private struct SettingsCloseButton: View {
+    let action: () -> Void
+    @StateObject private var hover = HoverModel()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "xmark")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(hover.hovering ? DayCueTheme.orangeDeep : DayCueTheme.inkSecondary)
+                .frame(width: 28, height: 28)
+                .background(
+                    Circle()
+                        .fill(
+                            LinearGradient(
+                                colors: hover.hovering
+                                    ? [Color.white.opacity(0.95), DayCueTheme.orangeSoft.opacity(0.85)]
+                                    : [Color.white.opacity(0.62), DayCueTheme.surfaceMuted.opacity(0.76)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                )
+                .overlay(
+                    Circle()
+                        .strokeBorder(
+                            LinearGradient(
+                                colors: [Color.white.opacity(0.95), hover.hovering ? DayCueTheme.orange.opacity(0.35) : DayCueTheme.glassEdge.opacity(0.6)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ),
+                            lineWidth: 1
+                        )
+                )
+                .shadow(color: DayCueTheme.glassShadow.opacity(hover.hovering ? 0.18 : 0.06), radius: hover.hovering ? 6 : 3, x: 0, y: hover.hovering ? 3 : 1)
+        }
+        .buttonStyle(.plain)
+        .onHover { hover.hovering = $0 }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: hover.hovering)
+        .keyboardShortcut(.cancelAction)
+        .help("关闭设置")
+        .accessibilityLabel("关闭设置")
     }
 }
 
@@ -214,10 +308,32 @@ private struct SettingsCard<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 6) {
+            HStack(spacing: 7) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(DayCueTheme.orange)
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(DayCueTheme.orangeDeep)
+                    .frame(width: 22, height: 22)
+                    .background(
+                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: [Color(hex: 0xFFF4E7), Color(hex: 0xFFE3C8)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                            )
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                            .strokeBorder(
+                                LinearGradient(
+                                    colors: [Color.white.opacity(0.95), DayCueTheme.orange.opacity(0.18)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                ),
+                                lineWidth: 0.8
+                            )
+                    )
                 Text(title)
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(DayCueTheme.inkSecondary)
@@ -226,7 +342,6 @@ private struct SettingsCard<Content: View>: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 13, style: .continuous).fill(DayCueTheme.surface))
-        .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(DayCueTheme.line, lineWidth: 1))
+        .dayCueCard(cornerRadius: 15)
     }
 }

@@ -267,13 +267,22 @@ private func samplePlan(date: String = dateKey, savedAt: Date = timestamp(1_800_
         #expect(defaults == Settings())
         #expect(defaults.remindersPaused == false)
 
-        try store.saveSettings(Settings(remindersPaused: true, notificationPermissionAsked: true))
+        try store.saveSettings(Settings(remindersPaused: true, notificationPermissionAsked: true, soundEnabled: false))
         let reloaded = FileSettingsStore(rootURL: root).loadSettings()
         #expect(reloaded.remindersPaused)
         #expect(reloaded.notificationPermissionAsked)
+        #expect(reloaded.soundEnabled == false)
+
+        let legacy = "{\"schemaVersion\":1,\"remindersPaused\":true,\"notificationPermissionAsked\":false}"
+        try Data(legacy.utf8).write(to: root.appendingPathComponent("settings.json"))
+        let migrated = FileSettingsStore(rootURL: root).loadSettings()
+        #expect(migrated.remindersPaused)
+        #expect(migrated.notificationPermissionAsked == false)
+        #expect(migrated.soundEnabled)
 
         try Data("corrupt".utf8).write(to: root.appendingPathComponent("settings.json"))
         #expect(store.loadSettings() == Settings())
+        #expect(Settings().soundEnabled)
     }
 }
 

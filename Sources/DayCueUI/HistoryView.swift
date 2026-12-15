@@ -33,13 +33,48 @@ public struct HistoryView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("历史记录")
-                .font(.system(size: 28, weight: .bold))
-                .foregroundStyle(DayCueTheme.ink)
-            Text("回顾每一天的计划与执行，沉淀成长轨迹")
-                .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(DayCueTheme.inkSecondary)
+        HStack(alignment: .bottom, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("历史记录")
+                    .font(.system(size: 28, weight: .bold))
+                    .foregroundStyle(DayCueTheme.ink)
+                Text("回顾每一天的计划与执行，沉淀成长轨迹")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(DayCueTheme.inkSecondary)
+            }
+            Spacer(minLength: 8)
+            HStack(spacing: 6) {
+                Image(systemName: "bookmark.fill")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(DayCueTheme.orange)
+                Text(viewModel.historyItems.isEmpty ? "尚无记录" : "已保存 \(viewModel.historyItems.count) 天计划")
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .foregroundStyle(DayCueTheme.inkSecondary)
+            }
+            .padding(.horizontal, 11)
+            .padding(.vertical, 6)
+            .background(
+                Capsule()
+                    .fill(
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.78), Color(hex: 0xFFF3E7).opacity(0.55)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+            )
+            .overlay(
+                Capsule()
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.95), DayCueTheme.orange.opacity(0.20)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 1
+                    )
+            )
+            .shadow(color: DayCueTheme.glassShadow.opacity(0.08), radius: 6, x: 0, y: 2)
         }
         .padding(.horizontal, 4)
     }
@@ -172,49 +207,16 @@ public struct HistoryView: View {
     }
 
     private func monthButton(systemImage: String, label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: systemImage)
-                .font(.system(size: 10, weight: .bold))
-                .foregroundStyle(DayCueTheme.inkSecondary)
-                .frame(width: 26, height: 26)
-                .background(Circle().fill(DayCueTheme.surfaceMuted.opacity(0.9)))
-                .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .help(label)
-        .accessibilityLabel(label)
+        HistoryHoverIconButton(systemImage: systemImage, label: label, diameter: 26, disabled: false, action: action)
     }
 
     private func quickJumpRow(_ item: HistoryQuickJump) -> some View {
-        let selected = viewModel.selectedHistoryDate == item.dateKey
-        return Button {
+        HistoryQuickJumpButton(
+            item: item,
+            selected: viewModel.selectedHistoryDate == item.dateKey
+        ) {
             select(item.dateKey)
-        } label: {
-            HStack(spacing: 6) {
-                Image(systemName: item.systemImage)
-                    .font(.system(size: 10.5, weight: .medium))
-                    .foregroundStyle(selected ? DayCueTheme.orangeDeep : DayCueTheme.inkSecondary)
-                    .frame(width: 14)
-                Text(item.title)
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(DayCueTheme.ink)
-                Spacer(minLength: 4)
-                Text(item.detail)
-                    .font(.system(size: 11, weight: .medium))
-                    .monospacedDigit()
-                    .foregroundStyle(DayCueTheme.inkSecondary)
-            }
-            .padding(.horizontal, 9)
-            .frame(height: 30)
-            .background(
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(selected ? DayCueTheme.orangeSoft.opacity(0.85) : DayCueTheme.surfaceMuted.opacity(0.62))
-            )
-            .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel("跳转到\(item.title) \(item.detail)")
-        .accessibilityAddTraits(selected ? [.isSelected] : [])
     }
 
     // MARK: - Detail card
@@ -238,7 +240,34 @@ public struct HistoryView: View {
     }
 
     private var detailHeader: some View {
-        HStack(alignment: .center, spacing: 8) {
+        HStack(alignment: .center, spacing: 10) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [Color(hex: 0xFFF4E7), Color(hex: 0xFFE3C9)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .strokeBorder(
+                                LinearGradient(
+                                    colors: [Color.white.opacity(0.95), DayCueTheme.orange.opacity(0.20)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                ),
+                                lineWidth: 1
+                            )
+                    )
+                    .shadow(color: DayCueTheme.orange.opacity(0.14), radius: 5, x: 0, y: 2)
+                Image(systemName: "calendar.badge.clock")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(DayCueTheme.orangeDeep)
+            }
+            .frame(width: 32, height: 32)
+
             Text(viewModel.selectedHistoryLabel)
                 .font(.system(size: 22, weight: .bold))
                 .foregroundStyle(DayCueTheme.ink)
@@ -263,21 +292,7 @@ public struct HistoryView: View {
     }
 
     private func dayStepButton(systemImage: String, label: String, disabled: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: systemImage)
-                .font(.system(size: 11, weight: .bold))
-                .foregroundStyle(disabled ? DayCueTheme.inkSecondary.opacity(0.35) : DayCueTheme.inkSecondary)
-                .frame(width: 30, height: 30)
-                .background(
-                    RoundedRectangle(cornerRadius: 9, style: .continuous)
-                        .fill(DayCueTheme.surfaceMuted.opacity(0.85))
-                )
-                .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .disabled(disabled)
-        .help(label)
-        .accessibilityLabel(label)
+        HistoryHoverIconButton(systemImage: systemImage, label: label, diameter: 30, disabled: disabled, action: action)
     }
 
     private func summaryChips(for plan: DailyPlan) -> some View {
@@ -296,9 +311,10 @@ public struct HistoryView: View {
         Text(text)
             .font(.system(size: 10.5, weight: .semibold))
             .foregroundStyle(tint)
-            .padding(.horizontal, 7)
+            .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background(Capsule().fill(background))
+            .background(Capsule().fill(background.opacity(0.82)))
+            .overlay(Capsule().strokeBorder(Color.white.opacity(0.65), lineWidth: 0.8))
             .lineLimit(1)
             .fixedSize()
     }
@@ -388,7 +404,17 @@ public struct HistoryView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(DayCueTheme.inkSecondary)
-        .padding(.top, 4)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(Color.white.opacity(0.38))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.65), lineWidth: 0.8)
+        )
+        .padding(.top, 6)
     }
 
     private var emptyDetail: some View {
@@ -396,11 +422,25 @@ public struct HistoryView: View {
             Spacer(minLength: 8)
             ZStack {
                 Circle()
-                    .fill(DayCueTheme.orangeSoft)
-                    .frame(width: 64, height: 64)
+                    .stroke(DayCueTheme.orange.opacity(0.16), lineWidth: 1)
+                    .frame(width: 96, height: 96)
+                Circle()
+                    .stroke(DayCueTheme.orange.opacity(0.26), lineWidth: 1)
+                    .frame(width: 78, height: 78)
+                Circle()
+                    .fill(
+                        LinearGradient(
+                            colors: [Color(hex: 0xFFF4E7), Color(hex: 0xFFDFC1)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .frame(width: 58, height: 58)
+                    .overlay(Circle().strokeBorder(Color.white.opacity(0.9), lineWidth: 1))
+                    .shadow(color: DayCueTheme.orange.opacity(0.22), radius: 10, x: 0, y: 4)
                 Image(systemName: "clock.arrow.circlepath")
-                    .font(.system(size: 25, weight: .medium))
-                    .foregroundStyle(DayCueTheme.orange)
+                    .font(.system(size: 24, weight: .medium))
+                    .foregroundStyle(DayCueTheme.orangeDeep)
             }
             Text("还没有可查看的记录")
                 .font(.system(size: 18, weight: .semibold))
@@ -430,6 +470,133 @@ private struct HistoryQuickJump: Identifiable {
     let systemImage: String
 }
 
+private struct HistoryHoverIconButton: View {
+    let systemImage: String
+    let label: String
+    let diameter: CGFloat
+    let disabled: Bool
+    let action: () -> Void
+    @StateObject private var hover = HoverModel()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var active: Bool { hover.hovering && !disabled }
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: 10.5, weight: .bold))
+                .foregroundStyle(disabled ? DayCueTheme.inkSecondary.opacity(0.35) : (active ? DayCueTheme.orangeDeep : DayCueTheme.inkSecondary))
+                .frame(width: diameter, height: diameter)
+                .background(
+                    Circle()
+                        .fill(
+                            LinearGradient(
+                                colors: active
+                                    ? [Color.white.opacity(0.95), DayCueTheme.orangeSoft.opacity(0.85)]
+                                    : [Color.white.opacity(0.62), DayCueTheme.surfaceMuted.opacity(0.72)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                )
+                .overlay(
+                    Circle()
+                        .strokeBorder(
+                            LinearGradient(
+                                colors: [
+                                    Color.white.opacity(0.95),
+                                    active ? DayCueTheme.orange.opacity(0.38) : DayCueTheme.glassEdge.opacity(0.65)
+                                ],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ),
+                            lineWidth: 1
+                        )
+                )
+                .shadow(
+                    color: active ? DayCueTheme.glassShadow.opacity(0.18) : DayCueTheme.glassShadow.opacity(0.06),
+                    radius: active ? 6 : 3,
+                    x: 0,
+                    y: active ? 3 : 1
+                )
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .disabled(disabled)
+        .onHover { hover.hovering = $0 }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: active)
+        .help(label)
+        .accessibilityLabel(label)
+    }
+}
+
+private struct HistoryQuickJumpButton: View {
+    let item: HistoryQuickJump
+    let selected: Bool
+    let action: () -> Void
+    @StateObject private var hover = HoverModel()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: item.systemImage)
+                    .font(.system(size: 10.5, weight: .medium))
+                    .foregroundStyle(selected ? DayCueTheme.orangeDeep : DayCueTheme.inkSecondary)
+                    .frame(width: 14)
+                Text(item.title)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(DayCueTheme.ink)
+                Spacer(minLength: 4)
+                Text(item.detail)
+                    .font(.system(size: 11, weight: .medium))
+                    .monospacedDigit()
+                    .foregroundStyle(DayCueTheme.inkSecondary)
+            }
+            .padding(.horizontal, 9)
+            .frame(height: 31)
+            .background(
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: selected
+                                ? [Color(hex: 0xFFF4E8).opacity(0.94), Color(hex: 0xFFE5CE).opacity(0.78)]
+                                : [
+                                    Color.white.opacity(hover.hovering ? 0.82 : 0.48),
+                                    Color(hex: 0xFFF8F1).opacity(hover.hovering ? 0.70 : 0.34)
+                                ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [
+                                Color.white.opacity(0.95),
+                                selected
+                                    ? DayCueTheme.orange.opacity(0.28)
+                                    : DayCueTheme.glassEdge.opacity(hover.hovering ? 0.75 : 0.52)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 1
+                    )
+            )
+            .shadow(color: DayCueTheme.glassShadow.opacity(hover.hovering || selected ? 0.10 : 0.03), radius: hover.hovering ? 6 : 3, x: 0, y: 2)
+            .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .onHover { hover.hovering = $0 }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: hover.hovering)
+        .accessibilityLabel("跳转到\(item.title) \(item.detail)")
+        .accessibilityAddTraits(selected ? [.isSelected] : [])
+    }
+}
+
 private struct HistoryDayCell: View {
     let day: Int
     let key: String
@@ -438,6 +605,8 @@ private struct HistoryDayCell: View {
     let hasRecord: Bool
     let isFuture: Bool
     let action: () -> Void
+    @StateObject private var hover = HoverModel()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Button(action: action) {
@@ -447,10 +616,20 @@ private struct HistoryDayCell: View {
                     .monospacedDigit()
                     .foregroundStyle(numberColor)
                     .frame(width: 28, height: 28)
-                    .background(
-                        RoundedRectangle(cornerRadius: 9, style: .continuous)
-                            .fill(selected ? AnyShapeStyle(DayCueTheme.orangeGradient) : AnyShapeStyle(Color.clear))
-                    )
+                    .background {
+                        if selected {
+                            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                .fill(DayCueTheme.orangeGradient)
+                                .shadow(color: DayCueTheme.orange.opacity(0.38), radius: 5, x: 0, y: 2)
+                        } else if hover.hovering && !isFuture {
+                            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                .fill(Color.white.opacity(0.72))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                        .strokeBorder(Color.white.opacity(0.95), lineWidth: 1)
+                                )
+                        }
+                    }
                     .overlay {
                         if isToday && !selected {
                             RoundedRectangle(cornerRadius: 9, style: .continuous)
@@ -462,9 +641,12 @@ private struct HistoryDayCell: View {
                     .frame(width: 4, height: 4)
             }
             .frame(maxWidth: .infinity)
+            .frame(height: 34)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .onHover { hover.hovering = $0 }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: hover.hovering)
         .accessibilityLabel("\(HistoryDateMath.accessibleLabel(key))\(hasRecord ? "，有记录" : "")")
         .accessibilityAddTraits(selected ? [.isSelected] : [])
     }
@@ -483,6 +665,8 @@ private struct HistoryTaskRow: View {
     let highlighted: Bool
     let readOnly: Bool
     let onSetStatus: (TaskStatus) -> Void
+    @StateObject private var hover = HoverModel()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var railColor: Color {
         if task.status != .pending || highlighted { return DayCueTheme.orange }
@@ -496,6 +680,12 @@ private struct HistoryTaskRow: View {
                     .fill(Color.clear)
                     .frame(width: 2, height: 18)
                 ZStack {
+                    if highlighted {
+                        Circle()
+                            .fill(DayCueTheme.orange.opacity(0.28))
+                            .frame(width: 21, height: 21)
+                            .blur(radius: 4)
+                    }
                     Circle()
                         .fill(highlighted ? DayCueTheme.orange : DayCueTheme.surface)
                         .frame(width: 11, height: 11)
@@ -520,13 +710,23 @@ private struct HistoryTaskRow: View {
     }
 
     private var rowCard: some View {
-        HStack(alignment: .center, spacing: 8) {
+        HStack(alignment: .center, spacing: 10) {
             Text(task.timeRangeText)
-                .font(.system(size: 12.5, weight: .semibold))
+                .font(.system(size: 12, weight: .semibold))
                 .monospacedDigit()
                 .foregroundStyle(DayCueTheme.ink)
                 .lineLimit(1)
-                .frame(width: 92, alignment: .leading)
+                .padding(.horizontal, 7)
+                .padding(.vertical, 4)
+                .background(
+                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        .fill(Color.white.opacity(0.52))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        .strokeBorder(DayCueTheme.glassEdge.opacity(0.45), lineWidth: 0.8)
+                )
+                .frame(width: 98, alignment: .leading)
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(task.title)
@@ -561,8 +761,12 @@ private struct HistoryTaskRow: View {
             } label: {
                 Image(systemName: "ellipsis")
                     .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(readOnly ? DayCueTheme.inkSecondary.opacity(0.4) : DayCueTheme.inkSecondary)
+                    .foregroundStyle(readOnly ? DayCueTheme.inkSecondary.opacity(0.4) : (hover.hovering ? DayCueTheme.orangeDeep : DayCueTheme.inkSecondary))
                     .frame(width: 26, height: 28)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .fill(hover.hovering ? Color.white.opacity(0.55) : Color.clear)
+                    )
                     .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             }
             .menuStyle(.borderlessButton)
@@ -574,15 +778,9 @@ private struct HistoryTaskRow: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
-        .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(highlighted ? DayCueTheme.orangeTint : DayCueTheme.surfaceRow)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(highlighted ? DayCueTheme.orange.opacity(0.30) : DayCueTheme.line, lineWidth: 1)
-        )
-        .shadow(color: Color(hex: 0xC98A4A).opacity(0.05), radius: 4, x: 0, y: 2)
+        .dayCueRow(cornerRadius: 12, active: highlighted, hovered: hover.hovering)
+        .onHover { hover.hovering = $0 }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: hover.hovering)
     }
 }
 

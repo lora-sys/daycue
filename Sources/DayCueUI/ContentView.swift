@@ -3,6 +3,7 @@ import SwiftUI
 
 public struct ContentView: View {
     @ObservedObject private var viewModel: AppViewModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(viewModel: AppViewModel) {
         self.viewModel = viewModel
@@ -10,17 +11,14 @@ public struct ContentView: View {
 
     public var body: some View {
         ZStack {
-            LinearGradient(
-                colors: [DayCueTheme.canvasTop, DayCueTheme.cream, DayCueTheme.canvasBottom],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .ignoresSafeArea()
+            DayCueBackdrop()
+                .ignoresSafeArea()
 
             HStack(spacing: 0) {
                 SidebarView(viewModel: viewModel)
                 mainContent
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.20), value: viewModel.tab)
             }
         }
         .frame(minWidth: 900, minHeight: 620)
@@ -45,16 +43,62 @@ public struct ContentView: View {
         switch viewModel.tab {
         case .today:
             TodayView(viewModel: viewModel)
-                .transition(.opacity)
+                .id(AppViewModel.Tab.today)
+                .transition(.asymmetric(
+                    insertion: .opacity.combined(with: .offset(x: reduceMotion ? 0 : -10)),
+                    removal: .opacity.combined(with: .offset(x: reduceMotion ? 0 : 8))
+                ))
         case .history:
             HistoryView(viewModel: viewModel)
-                .transition(.opacity)
+                .id(AppViewModel.Tab.history)
+                .transition(.asymmetric(
+                    insertion: .opacity.combined(with: .offset(x: reduceMotion ? 0 : 10)),
+                    removal: .opacity.combined(with: .offset(x: reduceMotion ? 0 : -8))
+                ))
+        }
+    }
+}
+
+private struct DayCueBackdrop: View {
+    var body: some View {
+        ZStack {
+            LinearGradient(
+                colors: [DayCueTheme.canvasTop, DayCueTheme.cream, DayCueTheme.canvasBottom],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            GeometryReader { geo in
+                ZStack {
+                    Circle()
+                        .fill(DayCueTheme.auroraPeach.opacity(0.58))
+                        .frame(width: geo.size.width * 0.58, height: geo.size.width * 0.58)
+                        .blur(radius: 96)
+                        .position(x: geo.size.width * 0.92, y: geo.size.height * 0.10)
+                    Circle()
+                        .fill(DayCueTheme.auroraRose.opacity(0.40))
+                        .frame(width: geo.size.width * 0.46, height: geo.size.width * 0.46)
+                        .blur(radius: 104)
+                        .position(x: geo.size.width * 0.12, y: geo.size.height * 0.86)
+                    Circle()
+                        .fill(DayCueTheme.auroraGold.opacity(0.42))
+                        .frame(width: geo.size.width * 0.44, height: geo.size.width * 0.44)
+                        .blur(radius: 96)
+                        .position(x: geo.size.width * 0.58, y: geo.size.height * 0.62)
+                }
+            }
+            .allowsHitTesting(false)
         }
     }
 }
 
 private struct SidebarView: View {
     @ObservedObject var viewModel: AppViewModel
+    @Namespace private var selectionNamespace
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var selectionKey: String {
+        viewModel.isSettingsPresented ? "settings" : viewModel.tab.rawValue
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -66,14 +110,16 @@ private struct SidebarView: View {
                 SidebarNavButton(
                     title: "今日计划",
                     systemImage: "calendar",
-                    selected: viewModel.tab == .today
+                    selected: viewModel.tab == .today && !viewModel.isSettingsPresented,
+                    selectionNamespace: selectionNamespace
                 ) {
                     viewModel.tab = .today
                 }
                 SidebarNavButton(
                     title: "历史记录",
                     systemImage: "clock",
-                    selected: viewModel.tab == .history
+                    selected: viewModel.tab == .history && !viewModel.isSettingsPresented,
+                    selectionNamespace: selectionNamespace
                 ) {
                     viewModel.tab = .history
                     viewModel.refreshHistory()
@@ -81,13 +127,15 @@ private struct SidebarView: View {
                 SidebarNavButton(
                     title: "设置",
                     systemImage: "gearshape",
-                    selected: viewModel.isSettingsPresented
+                    selected: viewModel.isSettingsPresented,
+                    selectionNamespace: selectionNamespace
                 ) {
                     viewModel.openSettings()
                 }
             }
             .padding(.horizontal, 12)
             .padding(.top, 26)
+            .animation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.84), value: selectionKey)
 
             if viewModel.remindersPaused {
                 StatusPill(
@@ -98,6 +146,7 @@ private struct SidebarView: View {
                 )
                 .padding(.horizontal, 18)
                 .padding(.top, 14)
+                .transition(.opacity.combined(with: .move(edge: .top)))
             }
 
             Spacer(minLength: 12)
@@ -109,17 +158,27 @@ private struct SidebarView: View {
         }
         .frame(width: 190)
         .frame(maxHeight: .infinity, alignment: .topLeading)
-        .background(
+        .background {
+            ZStack {
+                Rectangle().fill(.ultraThinMaterial)
+                LinearGradient(
+                    colors: [
+                        Color.white.opacity(0.52),
+                        Color(hex: 0xFDF3EA).opacity(0.40),
+                        Color(hex: 0xFFEBDD).opacity(0.34)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            }
+        }
+        .overlay(alignment: .trailing) {
             LinearGradient(
-                colors: [Color(hex: 0xFDF8F2), Color(hex: 0xFBF1E7)],
+                colors: [Color.white.opacity(0.85), DayCueTheme.glassEdge.opacity(0.50)],
                 startPoint: .top,
                 endPoint: .bottom
             )
-        )
-        .overlay(alignment: .trailing) {
-            Rectangle()
-                .fill(DayCueTheme.line.opacity(0.85))
-                .frame(width: 1)
+            .frame(width: 1)
         }
     }
 
@@ -144,7 +203,10 @@ private struct SidebarNavButton: View {
     let title: String
     let systemImage: String
     let selected: Bool
+    let selectionNamespace: Namespace.ID
     let action: () -> Void
+    @StateObject private var hover = HoverModel()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Button(action: action) {
@@ -161,21 +223,70 @@ private struct SidebarNavButton: View {
             .padding(.leading, 14)
             .padding(.trailing, 10)
             .frame(height: 42)
-            .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(selected ? DayCueTheme.orangeSoft : Color.clear)
-            )
+            .background {
+                ZStack {
+                    if selected {
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: [Color(hex: 0xFFF4E8).opacity(0.96), Color(hex: 0xFFE4CC).opacity(0.84)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .fill(
+                                        LinearGradient(
+                                            colors: [Color.white.opacity(0.55), Color.white.opacity(0.0)],
+                                            startPoint: .top,
+                                            endPoint: .center
+                                        )
+                                    )
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .strokeBorder(
+                                        LinearGradient(
+                                            colors: [Color.white.opacity(0.95), DayCueTheme.orange.opacity(0.24)],
+                                            startPoint: .topLeading,
+                                            endPoint: .bottomTrailing
+                                        ),
+                                        lineWidth: 1
+                                    )
+                            )
+                            .shadow(color: DayCueTheme.orange.opacity(0.22), radius: 8, x: 0, y: 3)
+                            .matchedGeometryEffect(id: "sidebarSelection", in: selectionNamespace)
+                    } else if hover.hovering {
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(Color.white.opacity(0.45))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .strokeBorder(Color.white.opacity(0.7), lineWidth: 1)
+                            )
+                    }
+                }
+            }
             .overlay(alignment: .leading) {
                 if selected {
                     Capsule()
-                        .fill(DayCueTheme.orange)
+                        .fill(
+                            LinearGradient(
+                                colors: [Color(hex: 0xFFA65C), DayCueTheme.orange],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        )
                         .frame(width: 3, height: 18)
                         .padding(.leading, 5)
+                        .shadow(color: DayCueTheme.orange.opacity(0.5), radius: 3, x: 0, y: 1)
                 }
             }
             .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .buttonStyle(.plain)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: hover.hovering)
+        .onHover { hover.hovering = $0 }
         .accessibilityLabel(title)
         .accessibilityAddTraits(selected ? [.isSelected] : [])
     }

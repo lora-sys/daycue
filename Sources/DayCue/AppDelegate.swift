@@ -15,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let settingsStore: FileSettingsStore
     let viewModel: AppViewModel
     let presenter: PresentationCoordinator
+    let soundPlayer: ReminderSoundPlayer
     let notificationManager: NotificationManager
     let screenState: ScreenState
     let lockedFlag: LockedFlag
@@ -55,8 +56,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let presenter = PresentationCoordinator()
         self.presenter = presenter
 
+        let soundPlayer = ReminderSoundPlayer()
+        self.soundPlayer = soundPlayer
+        presenter.soundPlayer = soundPlayer
+        presenter.soundsEnabledProvider = { [settingsStore] in
+            settingsStore.loadSettings().soundEnabled
+        }
+        soundPlayer.onPlayback = { cue, started in
+            AppLog.write("sound cue=\(cue.rawValue) started=\(started)")
+        }
+
+        let settings = settingsStore.loadSettings()
         let viewModel = AppViewModel(repository: repository)
-        viewModel.remindersPaused = settingsStore.loadSettings().remindersPaused
+        viewModel.remindersPaused = settings.remindersPaused
+        viewModel.soundEnabled = settings.soundEnabled
         self.viewModel = viewModel
 
         self.scheduler = SchedulerService(
@@ -81,6 +94,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         viewModel.onSetPaused = { [weak self] paused in
             self?.setPaused(paused) ?? false
+        }
+        viewModel.onSetSoundEnabled = { [weak self] enabled in
+            self?.setSoundEnabled(enabled) ?? false
+        }
+        viewModel.onPreviewSound = { [weak self] in
+            self?.previewSound()
         }
         viewModel.onToggleLoginItem = { [weak self] enabled in
             self?.setLoginItem(enabled)
@@ -164,6 +183,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        soundPlayer.stop()
         menuBarPanel.close()
         for token in observerTokens {
             NotificationCenter.default.removeObserver(token)
@@ -311,6 +331,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     // MARK: - Quit
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        AppLog.write("should terminate pending=\(pendingTermination) promptActive=\(terminationPromptActive)")
         if pendingTermination {
             return .terminateNow
         }
@@ -321,6 +342,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         _Concurrency.Task { [weak self] in
             guard let self else { return }
             let pending = await self.scheduler.pendingFutureEventCount()
+            AppLog.write("quit pending future=\(pending) dirty=\(self.viewModel.isDirty)")
             await MainActor.run {
                 self.presentQuitPrompt(pendingCount: pending)
             }
@@ -334,6 +356,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             finishTermination()
             return
         }
+        AppLog.write("quit prompt shown pending=\(pendingCount) dirty=\(dirty) windowVisible=\(mainWindow?.isVisible ?? false)")
         let alert = NSAlert()
         alert.alertStyle = .warning
         alert.messageText = "退出 DayCue？"
@@ -388,6 +411,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         } else {
             proceed = response == .alertFirstButtonReturn
         }
+        AppLog.write("quit response=\(response.rawValue) proceed=\(proceed)")
         guard proceed else {
             NSApp.reply(toApplicationShouldTerminate: false)
             return
@@ -396,6 +420,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     private func finishTermination() {
+        AppLog.write("finishing termination")
         _Concurrency.Task { [weak self] in
             guard let self else { return }
             await self.scheduler.stop()
@@ -537,6 +562,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         AppLog.write("remindersPaused=\(paused)")
         reconcileScheduler(.pauseChanged)
         return true
+    }
+
+    private func setSoundEnabled(_ enabled: Bool) -> Bool {
+        var settings = settingsStore.loadSettings()
+        settings.soundEnabled = enabled
+        do {
+            try settingsStore.saveSettings(settings)
+        } catch {
+            AppLog.write("sound setting save failed: \(error.localizedDescription)")
+            return false
+        }
+        if !enabled {
+            soundPlayer.stop()
+        }
+        AppLog.write("soundEnabled=\(enabled)")
+        return true
+    }
+
+    private func previewSound() {
+        guard settingsStore.loadSettings().soundEnabled else {
+            AppLog.write("sound preview ignored because sound is disabled")
+            return
+        }
+        soundPlayer.play(.start)
+        AppLog.write("sound preview cue=start")
     }
 
     private func setLoginItem(_ enabled: Bool) {

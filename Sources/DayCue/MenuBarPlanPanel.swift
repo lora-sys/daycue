@@ -1,5 +1,6 @@
 import AppKit
 import DayCueDomain
+import DayCuePresentation
 
 struct MenuBarPlanContent {
     let dateLabel: String
@@ -38,6 +39,7 @@ final class MenuBarPlanPanelController {
     }
 
     func close() {
+        if panel != nil { AppLog.write("menu bar panel closed") }
         removeEventMonitors()
         removeObservers()
         panel?.orderOut(nil)
@@ -103,11 +105,23 @@ final class MenuBarPlanPanelController {
         var originY = cardTop - cardSize.height - margin
         originY = max(visible.minY + 4, originY)
         panel.setFrame(NSRect(x: originX, y: originY, width: panelSize.width, height: panelSize.height), display: false)
-        panel.orderFrontRegardless()
+        if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            panel.alphaValue = 1
+            panel.orderFrontRegardless()
+        } else {
+            panel.alphaValue = 0
+            panel.orderFrontRegardless()
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = 0.16
+                context.timingFunction = CAMediaTimingFunction(name: .easeOut)
+                panel.animator().alphaValue = 1
+            }
+        }
 
         self.panel = panel
         anchorFrame = anchor
         installDismissHandling()
+        AppLog.write("menu bar panel shown entries=\(content.entries.count) origin=\(originX),\(originY) size=\(panelSize.width)x\(panelSize.height)")
     }
 
     private func installDismissHandling() {
@@ -138,6 +152,7 @@ final class MenuBarPlanPanelController {
         let mouse = NSEvent.mouseLocation
         if panel.frame.contains(mouse) { return }
         if let anchorFrame, anchorFrame.contains(mouse) { return }
+        AppLog.write("menu bar panel dismiss pointer=\(mouse) anchor=\(String(describing: anchorFrame)) frame=\(panel.frame)")
         close()
     }
 
@@ -203,10 +218,19 @@ private final class MenuBarActionButton: NSButton {
     }
 
     override func mouseEntered(with event: NSEvent) {
-        layer?.backgroundColor = NSColor(srgbHex: 0xF7E9DD).cgColor
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = 0.12
+            layer?.backgroundColor = NSColor(srgbHex: 0xFFFFFF, alpha: 0.52).cgColor
+        }
     }
 
     override func mouseExited(with event: NSEvent) {
+        layer?.backgroundColor = NSColor.clear.cgColor
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        layer?.backgroundColor = NSColor(srgbHex: 0xF3DFCC, alpha: 0.85).cgColor
+        super.mouseDown(with: event)
         layer?.backgroundColor = NSColor.clear.cgColor
     }
 
@@ -228,7 +252,12 @@ private final class MenuBarPlanCardView: NSView {
     var onTogglePause: (() -> Void)?
     var onQuit: (() -> Void)?
 
-    private let cardLayer = CALayer()
+    private let backdrop = GlassBackdropView(
+        cornerRadius: 16,
+        shadowOpacity: 0.24,
+        shadowRadius: 18,
+        shadowOffset: CGSize(width: 0, height: -5)
+    )
     private let content: MenuBarPlanContent
 
     static func height(forRowCount count: Int) -> CGFloat {
@@ -243,22 +272,9 @@ private final class MenuBarPlanCardView: NSView {
         super.init(frame: frameRect)
         wantsLayer = true
         layer?.masksToBounds = false
-        cardLayer.frame = bounds
-        cardLayer.cornerRadius = 16
-        cardLayer.backgroundColor = NSColor(srgbHex: 0xFFFCF8, alpha: 0.99).cgColor
-        cardLayer.borderWidth = 1
-        cardLayer.borderColor = NSColor(srgbHex: 0xF3E2D4).cgColor
-        cardLayer.shadowColor = NSColor(srgbHex: 0x3B2A2A).cgColor
-        cardLayer.shadowOpacity = 0.22
-        cardLayer.shadowRadius = 14
-        cardLayer.shadowOffset = CGSize(width: 0, height: -4)
-        cardLayer.shadowPath = CGPath(
-            roundedRect: bounds.insetBy(dx: 1, dy: 1),
-            cornerWidth: 16,
-            cornerHeight: 16,
-            transform: nil
-        )
-        layer?.addSublayer(cardLayer)
+        backdrop.frame = bounds
+        backdrop.autoresizingMask = [.width, .height]
+        addSubview(backdrop, positioned: .below, relativeTo: nil)
         buildContent()
     }
 
@@ -279,10 +295,10 @@ private final class MenuBarPlanCardView: NSView {
             color: NSColor(srgbHex: 0x3B2A2A)
         )
         addLabel(
-            "共 \(content.totalCount) 项",
-            frame: NSRect(x: leftInset + 66, y: 17, width: 80, height: 16),
-            font: .systemFont(ofSize: 12, weight: .regular),
-            color: NSColor(srgbHex: 0xA18C80)
+            content.remindersPaused ? "共 \(content.totalCount) 项 · 已暂停" : "共 \(content.totalCount) 项",
+            frame: NSRect(x: leftInset + 66, y: 17, width: 142, height: 16),
+            font: .systemFont(ofSize: 12, weight: content.remindersPaused ? .semibold : .regular),
+            color: content.remindersPaused ? NSColor(srgbHex: 0xD9621A) : NSColor(srgbHex: 0xA18C80)
         )
         let dateLabel = addLabel(
             content.dateLabel,
@@ -316,7 +332,7 @@ private final class MenuBarPlanCardView: NSView {
         let buttons: [(String, NSColor, () -> Void)] = [
             ("今日计划", NSColor(srgbHex: 0xD96B22), { [weak self] in self?.onOpenToday?() }),
             ("历史记录", NSColor(srgbHex: 0x6F5D55), { [weak self] in self?.onOpenHistory?() }),
-            (content.remindersPaused ? "恢复提醒" : "暂停提醒", NSColor(srgbHex: 0x6F5D55), { [weak self] in self?.onTogglePause?() }),
+            (content.remindersPaused ? "恢复提醒" : "暂停提醒", content.remindersPaused ? NSColor(srgbHex: 0xD96B22) : NSColor(srgbHex: 0x6F5D55), { [weak self] in self?.onTogglePause?() }),
             ("退出", NSColor(srgbHex: 0x6F5D55), { [weak self] in self?.onQuit?() })
         ]
         let buttonInset: CGFloat = 10
@@ -346,9 +362,25 @@ private final class MenuBarPlanCardView: NSView {
         if isCurrent {
             let highlight = NSView(frame: NSRect(x: 8, y: rowY + 4, width: width - 16, height: Self.rowHeight - 8))
             highlight.wantsLayer = true
-            highlight.layer?.cornerRadius = 10
-            highlight.layer?.backgroundColor = NSColor(srgbHex: 0xFFF1E5).cgColor
+            highlight.layer?.cornerRadius = 11
+            highlight.layer?.masksToBounds = true
+            let gradient = CAGradientLayer()
+            gradient.frame = highlight.bounds
+            gradient.colors = [
+                NSColor(srgbHex: 0xFFF4E8, alpha: 0.94).cgColor,
+                NSColor(srgbHex: 0xFFE6D0, alpha: 0.72).cgColor
+            ]
+            gradient.startPoint = CGPoint(x: 0, y: 1)
+            gradient.endPoint = CGPoint(x: 1, y: 0)
+            highlight.layer?.addSublayer(gradient)
+            highlight.layer?.borderWidth = 1
+            highlight.layer?.borderColor = NSColor(srgbHex: 0xFF8A3D, alpha: 0.28).cgColor
             addSubview(highlight)
+            let accent = NSView(frame: NSRect(x: 8, y: rowY + 14, width: 3, height: Self.rowHeight - 28))
+            accent.wantsLayer = true
+            accent.layer?.cornerRadius = 1.5
+            accent.layer?.backgroundColor = NSColor(srgbHex: 0xFF8A3D).cgColor
+            addSubview(accent)
         }
 
         let titleColor = entry.phase == .ended && entry.task.status == .pending

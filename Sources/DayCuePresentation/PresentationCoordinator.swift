@@ -6,6 +6,8 @@ import QuartzCore
 public final class PresentationCoordinator: NSObject, PromptPresenting {
     public var onStatusPicked: ((StatusPrompt, TaskStatus) -> Bool)?
     public var postLockedNotification: ((LockedNotificationRequest) -> Void)?
+    public var soundPlayer: (any ReminderSoundPlaying)?
+    public var soundsEnabledProvider: (() -> Bool)?
 
     private var fullscreenPanel: NonKeyPanel?
     private var fullscreenView: ReminderAnimationView?
@@ -74,6 +76,7 @@ public final class PresentationCoordinator: NSObject, PromptPresenting {
         panel.contentView = view
         fullscreenPanel = panel
         fullscreenView = view
+        playSound(.start)
         panel.alphaValue = reduced ? 0 : 1
         panel.orderFrontRegardless()
         view.layoutSubtreeIfNeeded()
@@ -122,6 +125,7 @@ public final class PresentationCoordinator: NSObject, PromptPresenting {
             self?.dismissHUD()
         }
         showHUD(view: view, size: NSSize(width: 392, height: 56), autoDismiss: Timing.prewrapDuration, reduceMotion: reduced)
+        playSound(.prewrap)
         view.startProgressAnimation()
         announce("「\(prompt.title)」还有 \(prompt.minutesRemaining) 分钟结束")
     }
@@ -147,6 +151,7 @@ public final class PresentationCoordinator: NSObject, PromptPresenting {
             self?.dismissHUD()
         }
         showHUD(view: view, size: NSSize(width: 348, height: 176), autoDismiss: Timing.statusPromptDuration, reduceMotion: reduced)
+        playSound(.status)
         announce("状态确认：\(prompt.title)，\(prompt.timeRangeText)。已完成、未完成、跳过", element: hudPanel)
     }
 
@@ -157,6 +162,7 @@ public final class PresentationCoordinator: NSObject, PromptPresenting {
             self?.dismissHUD()
         }
         showHUD(view: view, size: NSSize(width: 348, height: 148), autoDismiss: Timing.resumeCardDuration, reduceMotion: reduced)
+        playSound(.resume)
         announce("继续当前任务：\(prompt.title)，\(prompt.timeRangeText)", element: hudPanel)
     }
 
@@ -179,6 +185,7 @@ public final class PresentationCoordinator: NSObject, PromptPresenting {
         hudPanel?.orderOut(nil)
         hudPanel = nil
         currentHUDView = nil
+        soundPlayer?.stop()
     }
 
     // MARK: - Fullscreen lifecycle
@@ -286,6 +293,12 @@ public final class PresentationCoordinator: NSObject, PromptPresenting {
             autoDismiss: Timing.statusConfirmationDuration,
             reduceMotion: reduced
         )
+        playSound(.confirmation)
+    }
+
+    private func playSound(_ cue: ReminderSoundCue) {
+        guard soundsEnabledProvider?() ?? true else { return }
+        soundPlayer?.play(cue)
     }
 
     private func announce(_ message: String, element: Any? = nil) {

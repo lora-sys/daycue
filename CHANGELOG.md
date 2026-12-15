@@ -7,6 +7,13 @@ Notable changes to DayCue are recorded here. The format follows Keep a Changelog
 ### Added
 
 - Menu bar popup: clicking the status item opens a compact card with the day's saved plan tasks nearest to the current time (up to 4, chronological, with time range and phase/status badge, current task highlighted, empty state when none), keeping 今日计划, 历史记录, pause/resume and quit actions in the footer. Selection logic lives in `DayCueDomain` (`MenuBarPlanDigest`) with unit tests.
+- Reminder sounds: five soft glass-bell cues (start, prewrap, status confirmation, resume, record confirmation) synthesized at runtime on-device as 44.1 kHz 16-bit mono PCM WAV — no external audio assets and no voice. Settings gain a persisted `soundEnabled` toggle (default on, old settings files without the field decode as on) and a preview button; playback is gated while reminders are paused and lock-screen notification sound follows the same switch; playback failure never blocks reminders or recording.
+- Warm liquid-glass UI polish: translucent material cards with warm tinting, fine gradient highlight strokes, soft layered shadows and restrained hover/press feedback across the main window, settings, menu bar popup and status-confirmation HUD (AppKit `GlassBackdropView`), while keeping the cream, warm-orange and deep-brown palette.
+
+### Changed
+
+- Today, history, settings, sidebar, menu bar popup and status HUD refined in the warm liquid-glass direction without adding new features or changing the information architecture; fullscreen reminder keeps its opaque deep-brown backdrop.
+- PRD F03–F05 and section 5 updated to include the reminder sounds and liquid-glass language; planning docs record sound synthesis rules, cue timings, glass layers and the new verification evidence.
 
 ## [v0.1.0] - 2026-12-14
 

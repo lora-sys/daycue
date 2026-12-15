@@ -17,7 +17,7 @@ status: active
 
 必须以 .app 形式运行：`UNUserNotificationCenter` 和 `SMAppService` 需要有效 bundle identifier 与 Info.plist。裸二进制 `swift run` 只用于早期逻辑调试，通知与登录项在 `Bundle.main.bundleIdentifier == nil` 时整体跳过，不做断言。
 
-范围取舍：设计稿侧栏里的任务库、专注统计、数据回顾、标签管理、当日笔记，今日页的重点清单、快捷操作和日期切换，以及历史页的搜索、周/月视图和备注，都不在 PRD F01 至 F08 内，V0.1 不做。主导航只有今日计划与历史记录。设置只保留三类：登录时自动启动、提醒暂停状态、系统通知权限状态与数据目录入口。历史页只提供按日期查看和状态修正，不提供历史计划的时间编辑。
+范围取舍：设计稿侧栏里的任务库、专注统计、数据回顾、标签管理、当日笔记，今日页的重点清单、快捷操作和日期切换，以及历史页的搜索、周/月视图和备注，都不在 PRD F01 至 F08 内，V0.1 不做。主导航只有今日计划与历史记录。设置只保留：登录时自动启动、提醒暂停状态、提醒音效开关与试听、系统通知权限状态与数据目录入口。历史页只提供按日期查看和状态修正，不提供历史计划的时间编辑。所有者 2026-12-15 额外授权两项增量：提醒音效与暖调液态玻璃界面打磨，均不引入网络或新数据源。
 
 持久化对比与推荐：
 
@@ -45,7 +45,7 @@ macOS 目标版本：`macOS 14`（Sonoma），已由所有者确认（总体规�
 - `DailyPlan`：`schemaVersion`（Int，当前 1）、`date`（本地日历日 `YYYY-MM-DD`）、`tasks`（[Task]）、`savedAt`（ISO8601 UTC）。
 - `Task`：`id`（UUID，编辑期间保持稳定）、`title`（String）、`startMinute`（Int，0 至 1439）、`endMinute`（Int，1 至 1440）、`status`（pending / completed / incomplete / skipped）、`confirmedAt`（Date?，未确认时为 nil）、`createdAt`、`updatedAt`。
 - `EventRecord`：`key`（见第 4 节）、`kind`（start / prewrap / end / resume）、`taskID`、`date`、`anchorMinute`、`scheduledAt`、`state`（fired / suppressed）、`recordedAt`、`reason`（stale / paused / locked / 空）。
-- `Settings`：`schemaVersion`、`remindersPaused`（Bool）、`notificationPermissionAsked`（Bool）。登录项状态不落盘，每次向 SMAppService 实时查询。
+- `Settings`：`schemaVersion`、`remindersPaused`（Bool）、`notificationPermissionAsked`（Bool）、`soundEnabled`（Bool，默认 true；旧文件或旧测试数据缺少该字段时按 true 解码，不视为损坏）。登录项状态不落盘，每次向 SMAppService 实时查询。
 
 时间表示：任务时间存本地日历日的分钟数，不存 epoch 或 UTC 时刻。用户约定的是墙上时间，夏令时、时区变化后按本地日历重新解析为绝对时刻。提醒精度到分钟，秒固定为 0，不保存秒。任务不能跨午夜，`endMinute` 允许 1440 表示 24:00。是否允许秒级精度由所有者决定，默认不需要。
 
@@ -79,13 +79,13 @@ SwiftPM 结构：5 个库 target 加 1 个可执行 target，测试 3 个。
 | DayCueDomain | 纯值类型与规则：Task、DailyPlan、状态语义、草稿校验、事件 key 推导、Timing 常量、菜单栏任务摘要选择 | 模型与纯函数，无 I/O、无 AppKit | 无 |
 | DayCueStore | 唯一做文件读写的模块：原子写、`.bak` 回退、schema 迁移、单实例锁 | `PlanRepository`（load / savePlan / updateStatus / listDates）、`EventLogStore`（contains / append）、`SettingsStore`（load / save） | Domain |
 | DayCueScheduler | 唯一决定何时提醒：校对算法、去重、宽限窗口、暂停、合并分组、唤醒补卡、单次定时器 | `reconcile(now:reason:)`、`nextFireDate`、`SchedulerService` actor；通过 `PromptPresenting` 协议输出展示请求 | Domain、Store |
-| DayCuePresentation | 唯一拥有提醒窗口与系统通知：全屏面板、HUD 面板、恢复卡、UN 通知兜底及回调；不判断时间 | 实现 `PromptPresenting`；回调 `onStatusPicked(taskID, status)`、`onClosed` | Domain |
+| DayCuePresentation | 唯一拥有提醒窗口、系统通知与提醒音效：全屏面板、HUD 面板、恢复卡、玻璃面板底板、UN 通知兜底及回调；不判断时间 | 实现 `PromptPresenting`；回调 `onStatusPicked(taskID, status)`、`onClosed`；`ReminderSoundPlaying`、`ReminderSoundSynth`、`GlassBackdropView` | Domain、AVFoundation |
 | DayCueUI | SwiftUI 主窗口：今日编辑、历史浏览、设置；只显示和提交，不读写文件、不持有定时器 | 视图与视图模型，经 App 注入的仓库接口取数提交 | Domain |
-| DayCueApp | 组合根与生命周期：NSApplicationDelegate、主窗口、菜单栏、登录项、退出确认、系统观察者转发、单实例 | 连接 Store、Scheduler、Presentation、UI | 全部 |
+| DayCueApp | 组合根与生命周期：NSApplicationDelegate、主窗口、菜单栏、登录项、退出确认、系统观察者转发、单实例 | 连接 Store、Scheduler、Presentation、UI；持有 `ReminderSoundPlayer`，向 Presentation 注入 `soundPlayer` 与 `soundsEnabledProvider` | 全部 |
 
 依赖方向：`Domain <- Store <- Scheduler <- App`，Presentation 与 UI 只依赖 Domain，由 App 注入。Scheduler 不 import AppKit 或 UI，窗口关闭不影响调度；Presentation 不 import Store；UI 不直接读写文件。提醒所有权拆成三层：Scheduler 决定何时与是否，Presentation 决定如何显示，Store 决定如何落盘，App 决定何时触发校对（保存、启动、唤醒、解锁、时钟变化、跨日、暂停切换、定时器到期）。
 
-测试目标：`DayCueDomainTests` 覆盖校验、重叠、事件 key 与菜单栏任务摘要选择；`DayCueStoreTests` 覆盖原子写、损坏回退、版本拒绝、状态即时落盘；`DayCueSchedulerTests` 用注入的时钟、计划和事件日志驱动纯校对函数，覆盖相邻合并、短任务、宽限、睡眠唤醒、时钟回拨、暂停、重启，不等待真实时间、不弹窗。
+测试目标：`DayCueDomainTests` 覆盖校验、重叠、事件 key 与菜单栏任务摘要选择；`DayCueStoreTests` 覆盖原子写、损坏回退、版本拒绝、状态即时落盘与音效设置旧文件兼容；`DayCueSchedulerTests` 用注入的时钟、计划和事件日志驱动纯校对函数，覆盖相邻合并、短任务、宽限、睡眠唤醒、时钟回拨、暂停、重启，不等待真实时间、不弹窗；`DayCuePresentationTests` 覆盖自适应布局、离屏预览、五种提示音的 WAV 合成（采样率、位深、声道、时长、峰值、尾部衰减、不同音高）与播放器回调。
 
 ## 4. 调度与提醒状态机
 

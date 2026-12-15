@@ -4,6 +4,7 @@ import DayCueDomain
 @MainActor
 class HUDCardView: NSView {
     let cardLayer = CALayer()
+    private var backdrop: GlassBackdropView?
     var onClick: (() -> Void)?
 
     override init(frame frameRect: NSRect) {
@@ -11,13 +12,7 @@ class HUDCardView: NSView {
         wantsLayer = true
         layer?.masksToBounds = false
         cardLayer.cornerRadius = 18
-        cardLayer.backgroundColor = NSColor(srgbHex: 0xFFFCF8, alpha: 0.985).cgColor
-        cardLayer.borderWidth = 1
-        cardLayer.borderColor = NSColor(srgbHex: 0xF3E2D4).cgColor
-        cardLayer.shadowColor = NSColor(srgbHex: 0x3B2A2A).cgColor
-        cardLayer.shadowOpacity = 0.18
-        cardLayer.shadowRadius = 14
-        cardLayer.shadowOffset = CGSize(width: 0, height: -4)
+        cardLayer.backgroundColor = NSColor(srgbHex: 0xFFFCF8, alpha: 0.30).cgColor
         layer?.addSublayer(cardLayer)
     }
 
@@ -28,10 +23,24 @@ class HUDCardView: NSView {
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
+    func installGlassBackdrop(material: NSVisualEffectView.Material = .popover) {
+        backdrop?.removeFromSuperview()
+        let view = GlassBackdropView(
+            cornerRadius: cardLayer.cornerRadius,
+            material: material,
+            shadowOpacity: 0.20,
+            shadowRadius: 18,
+            shadowOffset: CGSize(width: 0, height: -5)
+        )
+        addSubview(view, positioned: .below, relativeTo: nil)
+        backdrop = view
+    }
+
     override func layout() {
         super.layout()
         cardLayer.frame = bounds
         cardLayer.shadowPath = CGPath(roundedRect: bounds.insetBy(dx: 1, dy: 1), cornerWidth: cardLayer.cornerRadius, cornerHeight: cardLayer.cornerRadius, transform: nil)
+        backdrop?.frame = bounds
     }
 
     func makeAvatar(expression: String, cornerRadius: CGFloat = 12) -> CharacterPortraitView {
@@ -72,6 +81,7 @@ final class PrewrapCardView: HUDCardView {
         )
         super.init(frame: NSRect(x: 0, y: 0, width: 392, height: 56))
         cardLayer.cornerRadius = 28
+        installGlassBackdrop()
         avatar.setAccessibilityElement(false)
         addSubview(avatar)
 
@@ -136,13 +146,13 @@ final class PrewrapCardView: HUDCardView {
 @MainActor
 final class StatusCardView: HUDCardView {
     let prompt: StatusPrompt
-    private let closeButton = FirstMouseButton()
+    private let closeButton = HoverButton()
     private let avatar: CharacterPortraitView
     private let headerLabel = NSTextField(labelWithString: "")
     private let titleLabel = NSTextField(labelWithString: "")
     private let timeLabel = NSTextField(labelWithString: "")
     private let errorLabel = NSTextField(labelWithString: "")
-    private var buttons: [FirstMouseButton] = []
+    private var buttons: [HoverButton] = []
     var onClose: (() -> Void)?
     var onPick: ((TaskStatus) -> Bool)?
 
@@ -156,6 +166,7 @@ final class StatusCardView: HUDCardView {
         )
         super.init(frame: NSRect(x: 0, y: 0, width: 348, height: 176))
         cardLayer.cornerRadius = 18
+        installGlassBackdrop()
         avatar.setAccessibilityElement(false)
         addSubview(avatar)
 
@@ -174,6 +185,11 @@ final class StatusCardView: HUDCardView {
         } else {
             closeButton.title = "×"
         }
+        closeButton.wantsLayer = true
+        closeButton.layer?.cornerRadius = 12
+        closeButton.normalBackground = .clear
+        closeButton.hoverBackground = NSColor(srgbHex: 0x8A7166, alpha: 0.14)
+        closeButton.pressedBackground = NSColor(srgbHex: 0x8A7166, alpha: 0.22)
         closeButton.target = self
         closeButton.action = #selector(closeTapped)
         closeButton.toolTip = "关闭"
@@ -213,18 +229,26 @@ final class StatusCardView: HUDCardView {
             (.skipped, 0x7C6A60, 0xF2EAE3)
         ]
         for (status, textHex, backgroundHex) in specs {
-            let button = FirstMouseButton()
+            let button = HoverButton()
             button.isBordered = false
             button.wantsLayer = true
+            button.hoverCornerRadius = 10
             button.layer?.cornerRadius = 10
-            button.layer?.backgroundColor = NSColor(srgbHex: backgroundHex).cgColor
+            let base = NSColor(srgbHex: backgroundHex)
+            let ink = NSColor(srgbHex: textHex)
+            button.normalBackground = base
+            button.hoverBackground = base.blended(withFraction: 0.16, of: .white) ?? base
+            button.pressedBackground = base.blended(withFraction: 0.10, of: ink) ?? base
+            button.normalBorder = ink.withAlphaComponent(0.22)
+            button.hoverBorder = ink.withAlphaComponent(0.40)
             button.layer?.borderWidth = 1
-            button.layer?.borderColor = NSColor(srgbHex: textHex, alpha: 0.22).cgColor
+            button.layer?.borderColor = button.normalBorder.cgColor
+            button.layer?.backgroundColor = base.cgColor
             button.attributedTitle = NSAttributedString(
                 string: status.displayName,
                 attributes: [
                     .font: NSFont.systemFont(ofSize: 14, weight: .medium),
-                    .foregroundColor: NSColor(srgbHex: textHex)
+                    .foregroundColor: ink
                 ]
             )
             button.tag = status.displayName.hashValue
@@ -296,7 +320,7 @@ final class ResumeCardView: HUDCardView {
     private let titleLabel = NSTextField(labelWithString: "")
     private let timeLabel = NSTextField(labelWithString: "")
     private let detailLabel = NSTextField(wrappingLabelWithString: "离开期间错过的提醒没有补发。当前任务仍在进行中。")
-    private let closeButton = FirstMouseButton()
+    private let closeButton = HoverButton()
     var onClose: (() -> Void)?
 
     init(prompt: ResumePrompt) {
@@ -309,6 +333,7 @@ final class ResumeCardView: HUDCardView {
         )
         super.init(frame: NSRect(x: 0, y: 0, width: 348, height: 148))
         cardLayer.cornerRadius = 18
+        installGlassBackdrop()
         avatar.setAccessibilityElement(false)
         addSubview(avatar)
 
@@ -352,6 +377,11 @@ final class ResumeCardView: HUDCardView {
         } else {
             closeButton.title = "×"
         }
+        closeButton.wantsLayer = true
+        closeButton.layer?.cornerRadius = 12
+        closeButton.normalBackground = .clear
+        closeButton.hoverBackground = NSColor(srgbHex: 0x8A7166, alpha: 0.14)
+        closeButton.pressedBackground = NSColor(srgbHex: 0x8A7166, alpha: 0.22)
         closeButton.target = self
         closeButton.action = #selector(closeTapped)
         closeButton.setAccessibilityLabel("关闭恢复提示")
@@ -402,6 +432,7 @@ final class ConfirmationToastView: HUDCardView {
         )
         super.init(frame: NSRect(x: 0, y: 0, width: 232, height: 52))
         cardLayer.cornerRadius = 26
+        installGlassBackdrop()
         avatar.setAccessibilityElement(false)
         addSubview(avatar)
 

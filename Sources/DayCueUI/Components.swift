@@ -71,57 +71,139 @@ public struct BannerView: View {
 }
 
 public struct DayCuePrimaryButtonStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var isEnabled
-
     public init() {}
 
     public func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 13.5, weight: .semibold))
-            .foregroundStyle(.white)
-            .padding(.horizontal, 17)
-            .frame(height: 36)
-            .background(
-                RoundedRectangle(cornerRadius: 11, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: isEnabled
-                                ? [Color(hex: 0xFF9B4F), DayCueTheme.orange, Color(hex: 0xF87A2A)]
-                                : [DayCueTheme.orange.opacity(0.36), DayCueTheme.orange.opacity(0.30)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .shadow(color: isEnabled ? DayCueTheme.orange.opacity(0.30) : .clear, radius: 8, x: 0, y: 4)
-            )
-            .opacity(configuration.isPressed ? 0.86 : 1)
-            .scaleEffect(configuration.isPressed ? 0.985 : 1)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
-            .contentShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+        DayCueButtonBody(configuration: configuration, kind: .primary)
     }
 }
 
 public struct DayCueSecondaryButtonStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var isEnabled
-
     public init() {}
 
     public func makeBody(configuration: Configuration) -> some View {
+        DayCueButtonBody(configuration: configuration, kind: .secondary)
+    }
+}
+
+private struct DayCueButtonBody: View {
+    enum Kind {
+        case primary
+        case secondary
+    }
+
+    let configuration: ButtonStyleConfiguration
+    let kind: Kind
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @StateObject private var hover = HoverModel()
+
+    var body: some View {
         configuration.label
-            .font(.system(size: 13, weight: .medium))
-            .foregroundStyle(isEnabled ? DayCueTheme.ink : DayCueTheme.inkSecondary.opacity(0.6))
-            .padding(.horizontal, 14)
-            .frame(height: 34)
-            .background(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(configuration.isPressed ? DayCueTheme.surfaceMuted : DayCueTheme.surface)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .stroke(DayCueTheme.lineStrong, lineWidth: 1)
-            )
-            .opacity(isEnabled ? 1 : 0.7)
-            .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .font(.system(size: kind == .primary ? 13.5 : 13, weight: kind == .primary ? .semibold : .medium))
+            .foregroundStyle(foreground)
+            .padding(.horizontal, kind == .primary ? 17 : 14)
+            .frame(height: kind == .primary ? 36 : 34)
+            .background(background)
+            .overlay(rim)
+            .opacity(isEnabled ? 1 : (kind == .primary ? 1 : 0.68))
+            .scaleEffect(scale)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: configuration.isPressed)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: hover.hovering)
+            .contentShape(RoundedRectangle(cornerRadius: kind == .primary ? 11 : 10, style: .continuous))
+            .onHover { hover.hovering = $0 }
+    }
+
+    private var foreground: Color {
+        if kind == .primary { return .white }
+        return isEnabled ? DayCueTheme.ink : DayCueTheme.inkSecondary.opacity(0.6)
+    }
+
+    private var scale: CGFloat {
+        guard !reduceMotion else { return 1 }
+        if configuration.isPressed { return 0.975 }
+        return hover.hovering && isEnabled ? 1.015 : 1
+    }
+
+    @ViewBuilder
+    private var background: some View {
+        if kind == .primary {
+            RoundedRectangle(cornerRadius: 11, style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: isEnabled
+                            ? (hover.hovering
+                                ? [Color(hex: 0xFFA65C), Color(hex: 0xFF8F45), Color(hex: 0xFB7F2E)]
+                                : [Color(hex: 0xFF9B4F), DayCueTheme.orange, Color(hex: 0xF87A2A)])
+                            : [DayCueTheme.orange.opacity(0.36), DayCueTheme.orange.opacity(0.30)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 11, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [Color.white.opacity(0.34), Color.white.opacity(0.0)],
+                                startPoint: .top,
+                                endPoint: .center
+                            )
+                        )
+                )
+                .shadow(
+                    color: DayCueTheme.orange.opacity(isEnabled ? (hover.hovering ? 0.38 : 0.28) : 0),
+                    radius: hover.hovering ? 11 : 8,
+                    x: 0,
+                    y: hover.hovering ? 5 : 4
+                )
+        } else {
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: configuration.isPressed
+                            ? [DayCueTheme.surfaceMuted, DayCueTheme.surfaceMuted.opacity(0.9)]
+                            : hover.hovering
+                                ? [Color.white.opacity(0.94), Color(hex: 0xFFF8F1).opacity(0.86)]
+                                : [Color.white.opacity(0.72), Color(hex: 0xFFF8F1).opacity(0.56)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .shadow(
+                    color: DayCueTheme.glassShadow.opacity(hover.hovering && isEnabled ? 0.16 : 0),
+                    radius: 8,
+                    x: 0,
+                    y: 3
+                )
+        }
+    }
+
+    @ViewBuilder
+    private var rim: some View {
+        if kind == .primary {
+            RoundedRectangle(cornerRadius: 11, style: .continuous)
+                .strokeBorder(
+                    LinearGradient(
+                        colors: [Color.white.opacity(0.50), Color.white.opacity(0.10)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    ),
+                    lineWidth: 1
+                )
+        } else {
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(
+                    LinearGradient(
+                        colors: [
+                            Color.white.opacity(0.95),
+                            (hover.hovering && isEnabled ? DayCueTheme.orange.opacity(0.45) : DayCueTheme.lineStrong.opacity(0.85))
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    ),
+                    lineWidth: 1
+                )
+        }
     }
 }
 
@@ -268,16 +350,115 @@ public enum TimeDisplay {
 }
 
 extension View {
-    func dayCueCard(cornerRadius: CGFloat = 18, fill: Color = DayCueTheme.surface) -> some View {
+    func dayCueCard(cornerRadius: CGFloat = 18) -> some View {
         self
-            .background(
+            .background {
+                ZStack {
+                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                        .fill(.ultraThinMaterial)
+                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [
+                                    Color.white.opacity(0.66),
+                                    Color(hex: 0xFFFBF6).opacity(0.40),
+                                    Color(hex: 0xFFF3E6).opacity(0.22)
+                                ],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [Color.white.opacity(0.46), Color.white.opacity(0.0)],
+                                startPoint: .top,
+                                endPoint: .center
+                            )
+                        )
+                }
+                .compositingGroup()
+                .shadow(color: DayCueTheme.glassShadow.opacity(0.15), radius: 22, x: 0, y: 10)
+                .shadow(color: DayCueTheme.glassShadow.opacity(0.06), radius: 4, x: 0, y: 1)
+            }
+            .overlay {
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .fill(fill)
-                    .shadow(color: Color(hex: 0xC98A4A).opacity(0.09), radius: 16, x: 0, y: 7)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .stroke(DayCueTheme.line, lineWidth: 1)
-            )
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [
+                                Color.white.opacity(0.95),
+                                Color.white.opacity(0.32),
+                                DayCueTheme.glassEdge.opacity(0.62)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 1
+                    )
+            }
     }
+
+    func dayCueRow(cornerRadius: CGFloat = 13, active: Bool = false, hovered: Bool = false, error: Bool = false) -> some View {
+        let fillColors: [Color] = active
+            ? [Color(hex: 0xFFF7EE).opacity(0.92), Color(hex: 0xFFE9D5).opacity(0.78)]
+            : [
+                Color.white.opacity(hovered ? 0.94 : 0.76),
+                Color(hex: 0xFFF9F3).opacity(hovered ? 0.84 : 0.60)
+            ]
+        let strokeColors: [Color] = error
+            ? [DayCueTheme.danger.opacity(0.55), DayCueTheme.danger.opacity(0.32)]
+            : active
+                ? [DayCueTheme.orange.opacity(0.55), DayCueTheme.orange.opacity(0.22)]
+                : [
+                    Color.white.opacity(hovered ? 0.98 : 0.80),
+                    DayCueTheme.glassEdge.opacity(hovered ? 0.85 : 0.58)
+                ]
+        return self
+            .background {
+                ZStack {
+                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: fillColors,
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [Color.white.opacity(hovered ? 0.55 : 0.38), Color.white.opacity(0.0)],
+                                startPoint: .top,
+                                endPoint: .center
+                            )
+                        )
+                }
+                .shadow(
+                    color: active
+                        ? DayCueTheme.orange.opacity(0.16)
+                        : DayCueTheme.glassShadow.opacity(hovered ? 0.14 : 0.07),
+                    radius: hovered ? 10 : 5,
+                    x: 0,
+                    y: hovered ? 4 : 2
+                )
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: strokeColors,
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 1
+                    )
+            }
+            .animation(.easeOut(duration: 0.16), value: hovered)
+    }
+}
+
+
+@MainActor
+final class HoverModel: ObservableObject {
+    @Published var hovering = false
 }

@@ -95,8 +95,8 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate, @un
             content.title = "「\(request.title)」已到结束时间"
             content.body = "点击选择任务状态，或打开 DayCue 查看。"
             content.categoryIdentifier = Self.statusCategory
-            content.sound = .default
         }
+        content.sound = request.soundEnabled ? .default : nil
         content.userInfo = [
             "date": request.date,
             "taskID": request.taskID.uuidString,

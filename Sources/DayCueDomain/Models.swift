@@ -151,14 +151,32 @@ public struct Settings: Codable, Equatable, Sendable {
     public var schemaVersion: Int
     public var remindersPaused: Bool
     public var notificationPermissionAsked: Bool
+    public var soundEnabled: Bool
 
     public init(
         schemaVersion: Int = Settings.currentSchemaVersion,
         remindersPaused: Bool = false,
-        notificationPermissionAsked: Bool = false
+        notificationPermissionAsked: Bool = false,
+        soundEnabled: Bool = true
     ) {
         self.schemaVersion = schemaVersion
         self.remindersPaused = remindersPaused
         self.notificationPermissionAsked = notificationPermissionAsked
+        self.soundEnabled = soundEnabled
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case schemaVersion
+        case remindersPaused
+        case notificationPermissionAsked
+        case soundEnabled
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        schemaVersion = try container.decodeIfPresent(Int.self, forKey: .schemaVersion) ?? Settings.currentSchemaVersion
+        remindersPaused = try container.decodeIfPresent(Bool.self, forKey: .remindersPaused) ?? false
+        notificationPermissionAsked = try container.decodeIfPresent(Bool.self, forKey: .notificationPermissionAsked) ?? false
+        soundEnabled = try container.decodeIfPresent(Bool.self, forKey: .soundEnabled) ?? true
     }
 }

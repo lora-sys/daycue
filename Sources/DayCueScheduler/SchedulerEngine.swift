@@ -156,7 +156,8 @@ public enum SchedulerEngine {
                                 taskID: task.id,
                                 title: task.title,
                                 startMinute: task.startMinute,
-                                endMinute: task.endMinute
+                                endMinute: task.endMinute,
+                                soundEnabled: input.settings.soundEnabled
                             )))
                         }
                     } else {

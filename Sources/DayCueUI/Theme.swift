@@ -27,6 +27,14 @@ public enum DayCueTheme {
     public static let warning = Color(hex: 0xB4532A)
     public static let warningBackground = Color(hex: 0xFFF1E4)
     public static let danger = Color(hex: 0xC0392B)
+
+    // Warm liquid-glass layer tokens: cream base, amber glow, white specular rim.
+    public static let glassEdge = Color(hex: 0xF0D9C5)
+    public static let glassShadow = Color(hex: 0xB9773E)
+    public static let glassDeepShadow = Color(hex: 0x3B2A2A)
+    public static let auroraPeach = Color(hex: 0xFFCDA3)
+    public static let auroraRose = Color(hex: 0xFFD5CF)
+    public static let auroraGold = Color(hex: 0xFFE8B9)
 }
 
 public extension Color {

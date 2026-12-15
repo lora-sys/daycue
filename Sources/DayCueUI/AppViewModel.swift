@@ -62,6 +62,7 @@ public final class AppViewModel: ObservableObject {
     @Published public var historyLoading = false
 
     @Published public var remindersPaused = false
+    @Published public var soundEnabled = true
     @Published public var notificationDenied = false
     @Published public var notificationCanRequest = false
     @Published public var notificationStatusText = "尚未询问"
@@ -75,6 +76,8 @@ public final class AppViewModel: ObservableObject {
     public var onPlanSaved: ((DailyPlan) -> Void)?
     public var onRequestNotificationPermission: (() -> Void)?
     public var onSetPaused: ((Bool) -> Bool)?
+    public var onSetSoundEnabled: ((Bool) -> Bool)?
+    public var onPreviewSound: (() -> Void)?
     public var onToggleLoginItem: ((Bool) -> Void)?
     public var onRefreshSystemState: (() -> Void)?
     public var onOpenNotificationSettings: (() -> Void)?
@@ -522,6 +525,19 @@ public final class AppViewModel: ObservableObject {
         } else {
             settingsError = "暂停设置没有保存成功，请重试。"
         }
+    }
+
+    public func requestSoundEnabledChange(_ enabled: Bool) {
+        settingsError = nil
+        if onSetSoundEnabled?(enabled) == true {
+            soundEnabled = enabled
+        } else {
+            settingsError = "音效设置没有保存成功，请重试。"
+        }
+    }
+
+    public func previewSound() {
+        onPreviewSound?()
     }
 
     public func requestLoginItemChange(_ enabled: Bool) {
